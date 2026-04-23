@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Заказ — China Tracker</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #1a1d27; --card2: #22263a;
+    --accent: #4f8ef7; --green: #22c55e; --yellow: #f59e0b; --red: #ef4444;
+    --text: #e2e8f0; --muted: #64748b; --border: #2d3148; --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 24px; }
+  .back { color: var(--accent); text-decoration: none; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; margin-bottom: 20px; }
+  .page-title { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+  .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-blue { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--yellow); }
+  .badge-gray { background: rgba(100,116,139,0.15); color: var(--muted); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all 0.15s; text-decoration: none; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-red { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  input, select { background: var(--card2); border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; color: var(--text); font-size: 14px; outline: none; }
+  input:focus, select:focus { border-color: var(--accent); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; padding: 8px 12px; color: var(--muted); font-weight: 500; border-bottom: 1px solid var(--border); font-size: 11px; text-transform: uppercase; }
+  td { padding: 10px 12px; border-bottom: 1px solid rgba(45,49,72,0.5); vertical-align: middle; }
+  tr:last-child td { border-bottom: none; }
+  .stat-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .stat-box { background: var(--card2); border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 120px; }
+  .stat-box .label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-box .value { font-size: 18px; font-weight: 700; }
+  .pipeline { display: flex; gap: 4px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+  .pipe-step { flex: 1; min-width: 80px; text-align: center; padding: 8px 4px; font-size: 10px; color: var(--muted); cursor: pointer; border-radius: 6px; border: 1px solid transparent; transition: all 0.15s; }
+  .pipe-step:hover { border-color: var(--border); }
+  .pipe-step.done { color: var(--green); }
+  .pipe-step.active { color: var(--accent); background: rgba(79,142,247,0.1); border-color: var(--accent); font-weight: 600; }
+  .pipe-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--border); margin: 0 auto 5px; }
+  .pipe-step.done .pipe-dot { background: var(--green); }
+  .pipe-step.active .pipe-dot { background: var(--accent); }
+  .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .inline-edit { display: flex; gap: 8px; align-items: center; }
+  .cost-chip { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; background: rgba(79,142,247,0.1); color: var(--accent); cursor: pointer; margin-left: 6px; }
+  .price-suggestion { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .price-btn { padding: 3px 8px; border-radius: 6px; font-size: 11px; border: 1px solid var(--border); background: var(--card2); color: var(--text); cursor: pointer; }
+  .price-btn:hover { border-color: var(--accent); color: var(--accent); }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } body { padding: 12px; } }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+  .modal-box { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto; }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+  .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .invoice-table th { font-size: 11px; }
+  .invoice-table td input { width: 100%; background: var(--card2); border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; color: var(--text); font-size: 13px; }
+
+  /* Excel Invoice Import */
+  .drop-zone { border: 2px dashed var(--border); border-radius: 10px; padding: 40px; text-align: center; color: var(--muted); cursor: pointer; transition: all 0.2s; margin-bottom: 16px; }
+  .drop-zone:hover, .drop-zone.dragover { border-color: var(--accent); color: var(--text); background: rgba(79,142,247,0.05); }
+  .import-summary { color: var(--muted); font-size: 13px; margin-bottom: 12px; }
+  .import-summary b { color: var(--text); }
+  .import-preview-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+  .import-preview-table th { text-align: left; padding: 8px 10px; font-size: 11px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .import-preview-table td { padding: 8px 10px; border-bottom: 1px solid rgba(45,49,72,0.5); }
+  .import-preview-table .num { color: var(--accent); font-weight: 600; }
+  .import-preview-table .price { color: var(--red); }
+  .import-preview-table .total { color: var(--yellow); font-weight: 700; }
+
+    .item-thumb { width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--border);cursor:zoom-in;display:block;transition:transform 0.2s,box-shadow 0.2s; }
+    .item-thumb:hover { transform:scale(5) translateX(40px);box-shadow:0 4px 20px rgba(0,0,0,0.5);z-index:1000;position:relative; }
+  </style>
+</head>
+<body>
+<a href="/" class="back">← Все заказы</a>
+<div id="loading" style="text-align:center;padding:60px;color:var(--muted)">Загрузка...</div>
+<div id="content" style="display:none">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:8px">
+    <div>
+      <div class="page-title" id="title">Заказ #—</div>
+      <div class="subtitle" id="subtitle">—</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a id="btn-export" class="btn btn-green" href="#">⬇ Excel для 1С</a>
+      <button class="btn btn-red" onclick="deleteOrder()">🗑 Удалить заказ</button>
+      <button class="btn btn-secondary" onclick="location.reload()">🔄 Обновить</button>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div class="pipeline" id="pipeline"></div>
+
+  <!-- STATS -->
+  <div class="stat-row" id="stat-row"></div>
+  <div id="payment-stat-row"></div>
+
+  <!-- GRID: финансы + доставка -->
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title">Финансы</div>
+      <table>
+        <tbody id="finance-tbody"></tbody>
+      </table>
+      <!-- Оплаты через Учжоу -->
+      <div class="section-header" style="margin-top:16px;border-top:1px solid var(--border);padding-top:12px">
+        <div class="card-title" style="margin:0">Оплаты через Учжоу</div>
+        <button class="btn btn-secondary btn-sm" onclick="showPaymentForm()">➕ Добавить оплату</button>
+      </div>
+      <div id="payments-section" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Доставка</div>
+      <div id="delivery-section"></div>
+    </div>
+  </div>
+
+  <!-- ТОВАРЫ -->
+  <div class="card">
+    <div class="section-header">
+      <div class="card-title" style="margin:0">Товары <span id="items-count" style="color:var(--muted)"></span></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-secondary btn-sm" onclick="showAddItem()">+ Добавить</button>
+        <button class="btn btn-primary btn-sm" onclick="calcCosts()">🧮 Рассчитать себес</button>
+        <button class="btn btn-secondary btn-sm" onclick="triggerInvoiceUpload()">📸 Фото/Excel накладной</button>
+        <button class="btn btn-primary btn-sm" onclick="openExcelImportModal()" style="background:var(--yellow);color:#000">📥 Импорт Excel</button>
+        <button class="btn btn-primary btn-sm" onclick="openPhotoImportModal()" style="background:#27ae60;color:#fff">📷 Фото накладной</button>
+        <button class="btn btn-secondary btn-sm" onclick="generateAllBarcodes()" style="background:#6c3483;color:#fff">🔄 Штрихкоды всем</button>
+        <button class="btn btn-red btn-sm" onclick="clearAllItems()">🗑 Удалить все позиции</button>
+        <button class="btn btn-success btn-sm" onclick="exportTo1C()">📊 Excel для 1С</button>
+        <button class="btn btn-secondary btn-sm" onclick="exportForSupplier()" style="background:#e67e22;color:#fff">📦 Excel для поставщика</button>
+        <a class="btn btn-secondary btn-sm" id="calc-link" href="#">📊 Страница расчёта</a>
+      </div>
+    </div>
+    <div style="margin-top:12px;overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:56px">Фото</th>
+            <th>Наименование</th><th>Арт.</th><th>Штрихкод</th><th>Кор.</th><th>Шт/кор</th><th>Цена (¥)</th><th>Кол-во</th>
+            <th>Сумма (¥)</th><th>Себес (₽)</th><th>Цена продажи (₽)</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="items-tbody"></tbody>
+      </table>
+    </div>
+    <div id="add-item-form" style="display:none;margin-top:16px;padding:16px;background:var(--card2);border-radius:8px">
+      <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;gap:8px;align-items:end">
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Наименование</div><input id="ai-name" placeholder="Магнит деревянный 10х10" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Цена (¥)</div><input id="ai-price" type="number" placeholder="2.5" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Кол-во</div><input id="ai-qty" type="number" placeholder="500" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:4px">В коробке</div><input id="ai-box-qty" type="number" placeholder="необязательно" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:4px">Арт.</div><input id="ai-art" placeholder="необязательно" style="width:100%"></div>
+        <button class="btn btn-primary" onclick="addItem()">Добавить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICE UPLOAD -->
+  <input type="file" id="invoice-file-input" accept="image/*,.xlsx,.xls" style="display:none" onchange="handleInvoiceFile(this)">
+  <div id="invoice-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box">
+      <div class="modal-title" id="invoice-modal-title">📎 Загрузка накладной</div>
+      <div id="invoice-modal-body"></div>
+    </div>
+  </div>
+
+
+  <!-- EXCEL IMPORT MODAL -->
+  <input type="file" id="excel-import-input" accept=".xlsx,.xls" style="display:none" onchange="handleExcelImport(this)">
+  <div id="excel-import-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box" style="max-width:900px">
+      <div class="modal-title" id="excel-import-title">📥 Импорт Excel-инвойса</div>
+      <div id="excel-import-body">
+        <div id="excel-mode-toggle" style="margin-bottom:10px;">
+          <button id="modeAuto" onclick="setImportMode('auto')" style="padding:6px 14px; background:#4a90d9; color:white; border:none; border-radius:4px; cursor:pointer; margin-right:5px; font-size:13px;">🤖 Авто</button>
+          <button id="modeManual" onclick="setImportMode('manual')" style="padding:6px 14px; background:#888; color:white; border:none; border-radius:4px; cursor:pointer; font-size:13px;">🖐 Ручной</button>
+        </div>
+        <div class="drop-zone" id="excel-drop-zone" onclick="document.getElementById('excel-import-input').click()">
+          <div style="font-size:36px;margin-bottom:8px">📄</div>
+          <div>Перетащите .xlsx или .xls файл сюда или нажмите для выбора</div>
+        </div>
+        <div id="manualMappingSection" style="display:none; margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно: оплата Учжоу -->
+  <div id="modal-wuzhou-payment" class="modal-overlay" style="display:none" onclick="if(event.target===this)closePaymentModal()">
+    <div class="modal" style="width:520px">
+      <h3>💰 Оплата через Учжоу</h3>
+      <div style="display:grid;gap:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Тип оплаты</div>
+            <select id="pf-type" class="form-input" style="width:100%" onchange="calcPaymentPreview()">
+              <option value="deposit">Депозит</option>
+              <option value="final">Финальная оплата (остаток)</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Дата оплаты</div>
+            <input id="pf-date" type="date" class="form-input" style="width:100%">
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Сумма (¥)</div>
+            <input id="pf-amount" type="number" class="form-input" placeholder="5000" step="0.01" style="width:100%" oninput="calcPaymentPreview()">
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Комиссия %</div>
+            <select id="pf-commission" class="form-input" style="width:100%" onchange="calcPaymentPreview()">
+              <option value="3">3%</option>
+              <option value="4">4%</option>
+            </select>
+          </div>
+          <div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Курс юаня (₽/¥)</div>
+            <input id="pf-yuan-rate" type="number" class="form-input" placeholder="11.85" step="0.01" style="width:100%" oninput="calcPaymentPreview()">
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Заметки</div>
+          <input id="pf-notes" type="text" class="form-input" placeholder="Комментарий" style="width:100%">
+        </div>
+        <div id="payment-preview" style="padding:12px;background:var(--card2);border-radius:8px;font-size:13px;min-height:36px;line-height:1.8"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closePaymentModal()">Отмена</button>
+        <button class="btn btn-primary" onclick="addPayment()">Записать оплату</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const orderId = new URLSearchParams(location.search).get('id');
+const API = '';
+let orderData = null;
+
+// Обновляем ссылку на страницу расчёта
+if (orderId) {
+  const calcLink = document.getElementById('calc-link');
+  if (calcLink) calcLink.href = '/calc.html?order_id=' + orderId;
+}
+
+const STATUSES = [
+  {key:'created', label:'Создан'},
+  {key:'deposit_paid', label:'Депозит'},
+  {key:'in_production', label:'Произ-во'},
+  {key:'balance_paid', label:'Оплачен'},
+  {key:'shipped', label:'Отправлен'},
+  {key:'in_moscow', label:'В Москве'},
+  {key:'received', label:'Получен'},
+  {key:'in_1c', label:'В 1С'},
+];
+const STATUS_IDX = Object.fromEntries(STATUSES.map((s,i) => [s.key, i]));
+
+async function api(path, opts={}) {
+  const r = await fetch('/api' + path, opts);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function load() {
+  if (!orderId) { document.getElementById('loading').textContent = 'Не указан ID заказа'; return; }
+  try {
+    orderData = await api('/orders/' + orderId);
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('content').style.display = 'block';
+    document.getElementById('btn-export').href = '/api/orders/' + orderId + '/export-1c';
+    render();
+  } catch(e) {
+    document.getElementById("loading").textContent = "Ошибка: " + e.message;
+    console.error("LOAD ERROR:", e.stack || e);
+  }
+}
+
+function render() {
+  const o = orderData;
+  document.getElementById('title').textContent = `Заказ #${o.id}`;
+  document.getElementById('subtitle').textContent = `${o.supplier?.name || o.supplier_name || '—'} · создан ${new Date(o.created_at).toLocaleDateString('ru-RU')}`;
+  document.title = `Заказ #${o.id} — China Tracker`;
+
+  // Pipeline
+  const curIdx = STATUS_IDX[o.status] ?? 0;
+  document.getElementById('pipeline').innerHTML = STATUSES.map((s, i) => {
+    const cls = i < curIdx ? 'done' : i === curIdx ? 'active' : '';
+    return `<div class="pipe-step ${cls}" onclick="setStatus('${s.key}')">
+      <div class="pipe-dot"></div>${s.label}
+    </div>`;
+  }).join('');
+
+  // Stats — считаем сумму из позиций если total_cny не заполнен
+  const calcTotal = o.items?.length ? o.items.reduce((s, i) => s + ((i.price_cny || 0) * (i.quantity || 0)), 0) : 0;
+  const displayTotal = o.total_cny || calcTotal || null;
+  const totalRub = displayTotal && o.yuan_rate ? (displayTotal * 1.03 * o.yuan_rate).toFixed(0) : null;
+  document.getElementById('stat-row').innerHTML = `
+    <div class="stat-box"><div class="label">Сумма заказа</div><div class="value">${displayTotal ? displayTotal.toLocaleString('ru', {maximumFractionDigits:2}) + ' ¥' : '—'}</div></div>
+    <div class="stat-box"><div class="label">Курс юаня</div><div class="value">${o.yuan_rate ? o.yuan_rate + ' ₽' : '—'}</div></div>
+    <div class="stat-box"><div class="label">Стоимость в рублях</div><div class="value">${totalRub ? (+totalRub).toLocaleString('ru') + ' ₽' : '—'}</div></div>
+    <div class="stat-box"><div class="label">% доставки</div><div class="value">${o.delivery_pct ? o.delivery_pct + '%' : '—'}</div></div>
+    <div class="stat-box"><div class="label">Доставка итого</div><div class="value">${o.total_delivery_rub ? (+o.total_delivery_rub).toLocaleString('ru') + ' ₽' : '—'}</div></div>
+  `;
+
+  // Finance
+  document.getElementById('finance-tbody').innerHTML = `
+    <tr><td style="color:var(--muted)">Поставщик</td><td><strong>${o.supplier?.name || o.supplier_name || '—'}</strong></td></tr>
+    <tr><td style="color:var(--muted)">Сумма (¥)</td><td>${displayTotal ? displayTotal.toLocaleString('ru', {maximumFractionDigits:2}) + ' ¥' : '—'}</td></tr>
+
+
+    <tr><td style="color:var(--muted)">Заметки</td><td>${o.notes || '—'}</td></tr>
+  `;
+
+  // Delivery
+  let delivHtml = '';
+  if (o.total_delivery_rub) {
+    delivHtml = `
+      <table><tbody>
+        <tr><td style="color:var(--muted)">Перевозчик</td><td>${o.carrier === 'lesha' ? 'Лёша' : o.carrier === 'zhenya' ? 'Женя' : '—'}</td></tr>
+        <tr><td style="color:var(--muted)">Номер накладной</td><td>
+          <span id="tracking-display">${o.carrier_tracking || '—'}</span>
+          <input id="tracking-input" type="text" value="${o.carrier_tracking || ''}" placeholder="Номер накладной" style="display:none;width:180px">
+          <span class="cost-chip" onclick="editTracking()">✏️</span>
+        </td></tr>
+        <tr><td style="color:var(--muted)">Дата получения</td><td>
+          <span id="recv-date-display">${o.carrier_received_date || '—'}</span>
+          <input id="recv-date-input" type="date" value="${o.carrier_received_date || ''}" style="display:none">
+          <span class="cost-chip" onclick="editRecvDate()">✏️</span>
+        </td></tr>
+        <tr><td style="color:var(--muted)">Вес</td><td>${o.weight_kg ? o.weight_kg + ' кг' : '—'}</td></tr>
+        <tr><td style="color:var(--muted)">Коробок</td><td>${o.boxes_count !== null && o.boxes_count !== undefined ? o.boxes_count : '—'}</td></tr>
+        <tr><td style="color:var(--muted)">Грузовых мест</td><td>${o.cargo_places !== null && o.cargo_places !== undefined ? o.cargo_places : '—'}</td></tr>
+        <tr><td style="color:var(--muted)">Фрахт</td><td>${o.delivery_usd_per_kg ? o.delivery_usd_per_kg + '$/кг × ' + o.usd_rate + '₽' : '—'}</td></tr>
+        <tr><td style="color:var(--muted)">ТК до Новороссийска</td><td>${o.delivery_tc_rub ? o.delivery_tc_rub.toLocaleString('ru') + ' ₽' : '—'}</td></tr>
+        <tr><td style="color:var(--muted)"><strong>Итого доставка</strong></td><td><strong style="color:var(--green)">${(+o.total_delivery_rub).toLocaleString('ru')} ₽</strong></td></tr>
+      </tbody></table>`;
+  } else {
+    delivHtml = `
+      <div style="color:var(--muted);font-size:13px;margin-bottom:12px">Данные не внесены</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Перевозчик</div>
+          <select id="d-carrier" style="width:100%">
+            <option value="lesha">Лёша</option>
+            <option value="zhenya">Женя</option>
+          </select>
+        </div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Номер накладной перевозчика</div><input id="d-tracking" type="text" placeholder="Номер накладной" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Дата получения перевозчиком</div><input id="d-received-date" type="date" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Вес (кг)</div><input id="d-kg" type="number" placeholder="Вес в кг" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">$/кг</div><input id="d-ukg" type="number" placeholder="$/кг" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Курс $</div><input id="d-urate" type="number" placeholder="Курс доллара" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Погрузка (₽)</div><input id="d-load" type="number" placeholder="Погрузка ₽" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">ТК (₽)</div><input id="d-tc" type="number" placeholder="ТК ₽" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Коробок</div><input id="d-boxes" type="number" placeholder="Количество коробок" style="width:100%"></div>
+        <div><div style="font-size:11px;color:var(--muted);margin-bottom:3px">Грузовых мест</div><input id="d-cargo" type="number" placeholder="Количество грузовых мест" style="width:100%"></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="saveDelivery()">Сохранить доставку</button>`;
+  }
+  document.getElementById('delivery-section').innerHTML = delivHtml;
+
+  // Items
+  document.getElementById('items-count').textContent = `(${o.items?.length || 0})`;
+  const itbody = document.getElementById('items-tbody');
+  if (!o.items?.length) {
+    itbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px">Нет товаров</td></tr>';
+  } else {
+    itbody.innerHTML = o.items.map(item => {
+      const imgUrl = item.image_url || (item.image_path ? (item.image_path.startsWith('/uploads/') ? item.image_path : '/uploads/' + item.image_path) : null);
+      const thumbHtml = imgUrl
+        ? `<img src="${imgUrl}" class="item-thumb" onclick="showItemImage('${imgUrl}')" title="Нажми для увеличения">`
+        : `<button class="btn btn-secondary btn-sm" style="padding:4px;font-size:16px;min-width:44px;height:44px" onclick="uploadItemImage(${item.id})" title="Загрузить фото">📷</button>`;
+      return `
+      <tr id="row-${item.id}">
+        <td>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:3px">
+            ${thumbHtml}
+            ${imgUrl ? `<button class="btn btn-secondary btn-sm" style="padding:2px 5px;font-size:10px" onclick="uploadItemImage(${item.id})" title="Заменить фото">✏️</button>` : ''}
+          </div>
+        </td>
+        <td>
+          <input type="text" value="${escHtml(item.name_ru || '')}" 
+            onchange="updateItemField(${item.id}, 'name_ru', this.value)" 
+            style="width:100%;background:transparent;border:1px solid transparent;border-radius:4px;padding:4px 6px;color:var(--text);font-size:13px"
+            onfocus="this.style.borderColor='var(--accent)';this.style.background='var(--card2)'"
+            onblur="this.style.borderColor='transparent';this.style.background='transparent'">
+          ${item.name_cn ? `<div style="font-size:11px;color:var(--muted)">${item.name_cn}</div>` : ''}
+        </td>
+        <td>
+          <input type="text" value="${escHtml(item.article || '')}" 
+            onchange="updateItemField(${item.id}, 'article', this.value)" 
+            style="width:100%;background:transparent;border:1px solid transparent;border-radius:4px;padding:4px 6px;color:var(--text);font-size:13px"
+            onfocus="this.style.borderColor='var(--accent)';this.style.background='var(--card2)'"
+            onblur="this.style.borderColor='transparent';this.style.background='transparent'">
+        </td>
+        <td>
+          <div style="display:flex;align-items:center;gap:4px">
+            <input type="text" value="${escHtml(item.barcode || '')}" 
+              onchange="updateItemField(${item.id}, 'barcode', this.value)" 
+              style="width:120px;background:transparent;border:1px solid transparent;border-radius:4px;padding:4px 6px;color:var(--text);font-size:13px;font-family:monospace"
+              onfocus="this.style.borderColor='var(--accent)';this.style.background='var(--card2)'"
+              onblur="this.style.borderColor='transparent';this.style.background='transparent'"
+              placeholder="2026XXXXXXX">
+            <button class="btn btn-secondary btn-sm" style="padding:2px 6px;font-size:11px" 
+              onclick="generateBarcode(${item.id})" title="Сгенерировать штрихкод 2026">
+              🔄
+            </button>
+          </div>
+          ${item.barcode ? `<div style="font-size:10px;color:var(--muted);margin-top:2px">${item.barcode.length === 13 && item.barcode.startsWith('2026') ? '✅ Формат 2026' : '⚠️ Не 2026'}</div>` : ''}
+        </td>
+        <td style="text-align:center;font-size:13px">${item.ctn || "—"}</td>
+        <td style="text-align:center;color:var(--muted);font-size:13px">${item.box_qty ? item.box_qty : "—"}</td>
+        <td>
+          <input type="number" value="${item.price_cny || 0}" step="0.01"
+            onchange="updateItemField(${item.id}, 'price_cny', parseFloat(this.value) || 0)" 
+            style="width:70px;background:transparent;border:1px solid transparent;border-radius:4px;padding:4px 6px;color:var(--accent);font-size:13px"
+            onfocus="this.style.borderColor='var(--accent)';this.style.background='var(--card2)'"
+            onblur="this.style.borderColor='transparent';this.style.background='transparent'">
+          <span style="color:var(--muted);font-size:11px">¥</span>
+        </td>
+        <td>
+          <input type="number" value="${item.quantity || 0}"
+            onchange="updateItemField(${item.id}, 'quantity', parseInt(this.value) || 0)" 
+            style="width:60px;background:transparent;border:1px solid transparent;border-radius:4px;padding:4px 6px;color:var(--text);font-size:13px"
+            onfocus="this.style.borderColor='var(--accent)';this.style.background='var(--card2)'"
+            onblur="this.style.borderColor='transparent';this.style.background='transparent'">
+        </td>
+        <td>${(item.price_cny * item.quantity).toLocaleString('ru')} ¥</td>
+        <td>${item.cost_price_rub ? '<strong>' + item.cost_price_rub + ' ₽</strong>' : '<span style="color:var(--muted)">—</span>'}</td>
+        <td>
+          ${item.sale_price_rub
+            ? `<strong>${item.sale_price_rub} ₽</strong>`
+            : (item.cost_price_rub
+              ? `<div class="price-suggestion">
+                  ${[50,70,100,150].map(p => `<span class="price-btn" onclick="setSalePrice(${item.id}, ${Math.round(item.cost_price_rub*(1+p/100))}, ${p})">+${p}% = ${Math.round(item.cost_price_rub*(1+p/100))}₽</span>`).join('')}
+                 </div>`
+              : '<span style="color:var(--muted)">—</span>')}
+        </td>
+        <td><button class="btn btn-red btn-sm" onclick="deleteItem(${item.id})">✕</button></td>
+      </tr>`;
+    }).join('');
+
+    // Итоговая строка
+    const grandTotal = o.items.reduce((s, i) => s + ((i.price_cny || 0) * (i.quantity || 0)), 0);
+    itbody.innerHTML += `<tr style="border-top:2px solid var(--border);font-weight:700">
+      <td colspan="8" style="text-align:right;color:var(--muted);padding:10px 8px">Итого по заказу:</td>
+      <td style="padding:10px 8px;color:var(--green);font-size:15px">${grandTotal.toLocaleString('ru', {maximumFractionDigits:2})} ¥</td>
+      <td colspan="3"></td>
+    </tr>`;
+  }
+
+  // Payments - загружаем отдельно
+  loadOrderPayments();
+  renderPaymentStats();
+}
+
+async function setStatus(status) {
+  await api('/orders/' + orderId + '/status?status=' + status, {method:'PUT'});
+  orderData = await api('/orders/' + orderId);
+  render();
+}
+
+async function saveDelivery() {
+  const kg = document.getElementById('d-kg').value;
+  const ukg = document.getElementById('d-ukg').value;
+  const urate = document.getElementById('d-urate').value;
+  if (!kg || !ukg || !urate) { alert('Укажите вес, $/кг и курс доллара'); return; }
+  const body = {
+    weight_kg: parseFloat(kg),
+    delivery_usd_per_kg: parseFloat(ukg),
+    usd_rate: parseFloat(urate),
+    delivery_loading_rub: parseFloat(document.getElementById('d-load').value) || 0,
+    delivery_tc_rub: parseFloat(document.getElementById('d-tc').value) || 0,
+    carrier: document.getElementById('d-carrier').value || 'lesha'
+  };
+  const tracking = document.getElementById('d-tracking').value;
+  if (tracking) body.carrier_tracking = tracking;
+  const recvDate = document.getElementById('d-received-date').value;
+  if (recvDate) body.carrier_received_date = recvDate;
+  const boxes = document.getElementById('d-boxes').value;
+  if (boxes) body.boxes_count = parseInt(boxes);
+  const cargo = document.getElementById('d-cargo').value;
+  if (cargo) body.cargo_places = parseInt(cargo);
+  await api('/orders/' + orderId, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  });
+    orderData = await api('/orders/' + orderId);
+  render();
+}
+
+function editTracking() {
+  const display = document.getElementById('tracking-display');
+  const input = document.getElementById('tracking-input');
+  if (input.style.display === 'none') {
+    display.style.display = 'none';
+    input.style.display = 'inline';
+    input.focus();
+    input.onblur = async () => {
+      await api('/orders/' + orderId, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({carrier_tracking: input.value})
+      });
+      orderData = await api('/orders/' + orderId);
+      render();
+    };
+  }
+}
+
+function editRecvDate() {
+  const display = document.getElementById('recv-date-display');
+  const input = document.getElementById('recv-date-input');
+  if (input.style.display === 'none') {
+    display.style.display = 'none';
+    input.style.display = 'inline';
+    input.focus();
+    input.onchange = async () => {
+      await api('/orders/' + orderId, {
+        method: 'PUT',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({carrier_received_date: input.value})
+      });
+      orderData = await api('/orders/' + orderId);
+      render();
+    };
+  }
+}
+
+function showAddItem() {
+  const f = document.getElementById('add-item-form');
+  f.style.display = f.style.display === 'none' ? 'block' : 'none';
+}
+
+async function addItem() {
+  const name = document.getElementById('ai-name').value;
+  const price = document.getElementById('ai-price').value;
+  const qty = document.getElementById('ai-qty').value;
+  const boxQty = document.getElementById('ai-box-qty').value;
+  const art = document.getElementById('ai-art').value;
+  if (!name || !price || !qty) { alert('Заполни наименование, цену и количество'); return; }
+  var params = 'name_ru=' + encodeURIComponent(name) + '&price_cny=' + price + '&quantity=' + qty + (boxQty ? '&box_qty=' + boxQty : '') + (art ? '&article=' + encodeURIComponent(art) : '');
+  await api('/orders/' + orderId + '/items?' + params, { method: 'POST' });
+  orderData = await api('/orders/' + orderId);
+  document.getElementById('add-item-form').style.display = 'none';
+  render();
+}
+
+async function clearAllItems() {
+  if (!confirm("Удалить ВСЕ позиции из заказа? Это необратимо!")) return;
+  try {
+    const res = await api("/orders/" + orderId + "/clear-items", {method: "POST"});
+    alert("✅ " + res.message);
+    loadOrder();
+  } catch(e) {
+    alert("❌ Ошибка: " + e.message);
+  }
+}
+
+async function deleteItem(itemId) {
+  if (!confirm('Удалить позицию?')) return;
+  await api('/items/' + itemId, {method:'DELETE'});
+  orderData = await api('/orders/' + orderId);
+  render();
+}
+
+async function updateItemField(itemId, field, value) {
+  try {
+    await api(`/items/${itemId}`, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({[field]: value})
+    });
+    orderData = await api('/orders/' + orderId);
+    render();
+  } catch(e) {
+    alert('Ошибка обновления: ' + e.message);
+  }
+}
+
+async function generateBarcode(itemId) {
+  if (!confirm('Сгенерировать новый штрихкод с префиксом 2026 для этого товара?')) {
+    return;
+  }
+  
+  try {
+    const response = await fetch('/api/barcodes/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({order_item_id: itemId})
+    });
+    
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || 'Ошибка генерации штрихкода');
+    }
+    
+    const data = await response.json();
+    
+    // Обновляем данные
+    orderData = await api('/orders/' + orderId);
+    render();
+    
+    alert(`✅ Сгенерирован штрихкод: ${data.barcode}\n\nШтрихкод сохранён в базу и привязан к товару.`);
+    
+  } catch(e) {
+    alert('❌ Ошибка генерации штрихкода: ' + e.message);
+  }
+}
+
+async function generateAllBarcodes() {
+  const choice = confirm('Штрихкоды всем товарам?\n\nОК — Заменить ВСЕ штрихкоды (старые удаляются)\nОтмена — Только товарам БЕЗ штрихкодов');
+  const mode = choice ? 'all' : 'missing';
+  try {
+    const res = await api('/orders/' + orderId + '/generate-barcodes?mode=' + mode, {method: 'POST'});
+    const generated = res.results?.filter(r => r.status === 'generated').length || 0;
+    const existing = res.results?.filter(r => r.status === 'already_exists').length || 0;
+    alert(`✅ Готово!\nСгенерировано: ${generated}\nУже были: ${existing}`);
+    orderData = await api('/orders/' + orderId);
+    render();
+  } catch(e) {
+    alert('Ошибка: ' + e.message);
+  }
+}
+
+async function calcCosts() {
+  try {
+    const { avg_rate, avg_uzhou_pct } = getAvgRateAndUzhou();
+    const delivery_pct = orderData?.delivery_pct || 0;
+
+    if (!avg_rate) {
+      alert('Нет данных для расчёта.\nДобавьте оплаты через Учжоу с курсом юаня, или заполните курс юаня в заказе.');
+      return;
+    }
+
+    const items = orderData?.items;
+    if (!items || !items.length) {
+      alert('В заказе нет товаров.');
+      return;
+    }
+
+    let updated = 0;
+    for (const item of items) {
+      const price_cny = item.price_cny || 0;
+      if (!price_cny) continue;
+      const cost_price_rub = Math.round(price_cny * (1 + avg_uzhou_pct / 100) * avg_rate * (1 + delivery_pct / 100) * 100) / 100;
+      await api(`/orders/${orderId}/items/${item.id}`, {
+        method: 'PATCH',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({cost_price_rub})
+      });
+      updated++;
+    }
+
+    orderData = await api('/orders/' + orderId);
+    render();
+
+    alert(`✅ Рассчитана себестоимость!\n\n` +
+          `📊 Средний курс: ${avg_rate.toFixed(3)} ₽/¥\n` +
+          `🏦 Комиссия Учжоу: ${avg_uzhou_pct.toFixed(2)}%\n` +
+          `🚚 % доставки: ${delivery_pct}%\n\n` +
+          `💰 Обновлено позиций: ${updated}`);
+
+  } catch(e) {
+    alert('Ошибка при расчёте: ' + e.message + '\n\n' +
+          'Проверь:\n' +
+          '1. Добавьте оплаты через Учжоу с курсом юаня\n' +
+          '2. В заказе должны быть товары');
+  }
+}
+
+async function exportTo1C() {
+  try {
+    // Показываем уведомление о начале загрузки
+    const btn = event.target;
+    const originalText = btn.textContent;
+    btn.textContent = '⏳ Готовим Excel...';
+    btn.disabled = true;
+    
+    // Создаём ссылку для скачивания
+    const url = `/api/orders/${orderId}/export-1c`;
+    
+    // Открываем в новом окне/вкладке для скачивания
+    window.open(url, '_blank');
+    
+    // Восстанавливаем кнопку через 2 секунды
+    setTimeout(() => {
+      btn.textContent = originalText;
+      btn.disabled = false;
+    }, 2000);
+    
+  } catch(e) {
+    alert('Ошибка при экспорте: ' + e.message);
+    // Восстанавливаем кнопку в случае ошибки
+    const btn = event.target;
+    btn.textContent = '📊 Excel для 1С';
+    btn.disabled = false;
+  }
+}
+
+async function exportForSupplier() {
+  const btn = event.currentTarget;
+  btn.disabled = true;
+  btn.textContent = '⏳ Генерация...';
+  try {
+    const resp = await fetch('/api/orders/' + orderId + '/export-supplier');
+    if (!resp.ok) throw new Error(await resp.text());
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'supplier_order_' + orderId + '.xlsx';
+    a.click();
+    URL.revokeObjectURL(url);
+  } catch(e) {
+    alert('Ошибка: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '📦 Excel для поставщика';
+  }
+}
+
+async function setSalePrice(itemId, price, markup) {
+  await api(`/items/${itemId}`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({sale_price_rub: price, markup_pct: markup})
+  });
+  orderData = await api('/orders/' + orderId);
+  render();
+}
+
+function editYuanRate() {
+  const rate = prompt('Новый курс юаня (₽/¥):', orderData.yuan_rate);
+  if (rate) {
+    api('/orders/' + orderId, {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({yuan_rate: parseFloat(rate)})
+    }).then(() => {
+      api('/orders/' + orderId).then(d => { orderData = d; render(); });
+    });
+  }
+}
+
+let orderPayments = [];
+
+async function loadOrderPayments() {
+  const ps = document.getElementById('payments-section');
+  try {
+    const data = await api('/orders/' + orderId + '/payments');
+    orderPayments = data.payments || [];
+    renderPayments();
+  } catch(e) {
+    ps.innerHTML = '<div style="color:var(--muted);font-size:13px">Ошибка загрузки оплат</div>';
+  }
+}
+
+function renderPayments() {
+  const ps = document.getElementById('payments-section');
+  if (!orderPayments.length) {
+    ps.innerHTML = '<div style="color:var(--muted);font-size:13px">Оплат нет</div>';
+    return;
+  }
+  // Считаем итоги по оплатам
+  const totalPaidCny = orderPayments.reduce((s, p) => s + (p.amount_cny || 0), 0);
+  const orderTotalCny = orderData?.total_cny || (orderData?.items?.reduce((s,i) => s + (i.price_cny||0)*(i.quantity||0), 0) || 0);
+  const remainingCny = Math.max(0, orderTotalCny - totalPaidCny);
+
+  ps.innerHTML = `<table style="width:100%;font-size:13px">
+    <thead><tr>
+      <th style="text-align:left">Дата</th>
+      <th style="text-align:left">Тип</th>
+      <th style="text-align:right">Сумма ¥</th>
+      <th style="text-align:right">Ком %</th>
+      <th style="text-align:right">Ком ¥</th>
+      <th style="text-align:right">Итого ¥</th>
+      <th style="text-align:right">Курс</th>
+      <th style="text-align:right">Итого ₽</th>
+      <th></th>
+    </tr></thead>
+    <tbody>${orderPayments.map(p => {
+      const comm = p.commission_cny || 0;
+      const total_cny = p.amount_cny + comm;
+      const yuan_rate = p.yuan_rate || null;
+      const total_rub = yuan_rate ? Math.round(total_cny * yuan_rate) : null;
+      const typeLabel = p.payment_type === 'deposit' || p.operation === 'deposit'
+        ? '<span class="badge badge-yellow">Депозит</span>'
+        : p.payment_type === 'final' || p.operation === 'final'
+        ? '<span class="badge badge-green">Финальная</span>'
+        : '<span class="badge badge-blue">Оплата</span>';
+      const dateStr = p.payment_date || p.created_at;
+      const date = dateStr ? new Date(dateStr).toLocaleDateString('ru-RU') : '—';
+      return `<tr>
+        <td>${date}</td>
+        <td>${typeLabel}</td>
+        <td style="text-align:right">${p.amount_cny.toLocaleString('ru', {maximumFractionDigits:2})}</td>
+        <td style="text-align:right">${p.commission_pct || 4}%</td>
+        <td style="text-align:right">${comm.toLocaleString('ru', {maximumFractionDigits:2})}</td>
+        <td style="text-align:right"><strong>${total_cny.toLocaleString('ru', {maximumFractionDigits:2})}</strong></td>
+        <td style="text-align:right;color:var(--muted)">${yuan_rate ? yuan_rate + ' ₽' : '—'}</td>
+        <td style="text-align:right;color:var(--green)">${total_rub ? total_rub.toLocaleString('ru') + ' ₽' : '—'}</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deletePayment(${p.id})" title="Удалить">🗑</button></td>
+      </tr>`;
+    }).join('')}
+    </tbody>
+  </table>
+  ${orderTotalCny > 0 ? `
+  <div style="margin-top:12px;padding:10px;background:var(--card2);border-radius:8px;font-size:13px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+    <div><span style="color:var(--muted)">Сумма заказа:</span> <strong>${orderTotalCny.toLocaleString('ru', {maximumFractionDigits:2})} ¥</strong></div>
+    <div><span style="color:var(--muted)">Оплачено:</span> <strong style="color:var(--green)">${totalPaidCny.toLocaleString('ru', {maximumFractionDigits:2})} ¥</strong></div>
+    <div><span style="color:var(--muted)">Остаток:</span> <strong style="color:var(--yellow)">${remainingCny.toLocaleString('ru', {maximumFractionDigits:2})} ¥</strong></div>
+  </div>` : ''}
+  `;
+  renderPaymentStats();
+}
+
+function showPaymentForm() {
+  // Проверяем есть ли уже депозит
+  const hasDeposit = orderPayments.some(p => p.payment_type === 'deposit');
+  const typeSelect = document.getElementById('pf-type');
+  // Сбрасываем select
+  typeSelect.innerHTML = '';
+  if (!hasDeposit) {
+    typeSelect.innerHTML += '<option value="deposit">Депозит</option>';
+  }
+  typeSelect.innerHTML += '<option value="final">Финальная оплата (остаток)</option>';
+  // По умолчанию выбираем нужное
+  typeSelect.value = hasDeposit ? 'final' : 'deposit';
+  // Ставим комиссию по умолчанию 4% (актуальная)
+  document.getElementById('pf-commission').value = '4';
+  // Дата — сегодня по умолчанию
+  document.getElementById('pf-date').value = new Date().toISOString().split('T')[0];
+  // Курс юаня из заказа если есть
+  if (orderData?.yuan_rate) document.getElementById('pf-yuan-rate').value = orderData.yuan_rate;
+  document.getElementById('modal-wuzhou-payment').style.display='flex';
+  calcPaymentPreview();
+}
+
+function closePaymentModal() {
+  document.getElementById('modal-wuzhou-payment').style.display='none';
+}
+
+function calcPaymentPreview() {
+  const amt = parseFloat(document.getElementById('pf-amount').value) || 0;
+  const comm_pct = parseFloat(document.getElementById('pf-commission').value) || 4.0;
+  const yuan_rate = parseFloat(document.getElementById('pf-yuan-rate').value) || 0;
+  const prev = document.getElementById('payment-preview');
+  if (!amt) { prev.innerHTML = '<span style="color:var(--muted)">Введите сумму</span>'; return; }
+
+  const comm_cny = Math.round(amt * comm_pct / 100 * 100) / 100;
+  const total_cny = amt + comm_cny;
+
+  let html = `<div><strong style="color:var(--text)">Итого: ${total_cny.toLocaleString('ru', {maximumFractionDigits:2})} ¥</strong>
+    <span style="color:var(--muted);font-size:12px"> (${amt.toLocaleString('ru', {maximumFractionDigits:2})} ¥ + ${comm_cny.toLocaleString('ru', {maximumFractionDigits:2})} ¥ комиссия)</span></div>`;
+
+  // Расчёт в рублях
+  if (yuan_rate > 0) {
+    const total_rub = Math.round(total_cny * yuan_rate);
+    html += `<div style="color:var(--green)">💰 К оплате в рублях: <strong>${total_rub.toLocaleString('ru')} ₽</strong>
+      <span style="color:var(--muted);font-size:11px">(${total_cny.toFixed(2)} ¥ × ${yuan_rate} ₽)</span></div>`;
+  }
+
+  // Остаток к оплате
+  const orderTotal = orderData?.total_cny || (orderData?.items?.reduce((s,i) => s + (i.price_cny||0)*(i.quantity||0), 0) || 0);
+  if (orderTotal > 0) {
+    const alreadyPaid = orderPayments.reduce((s, p) => s + (p.amount_cny || 0), 0);
+    const remaining = orderTotal - alreadyPaid - amt;
+    const payType = document.getElementById('pf-type').value;
+    if (payType === 'deposit') {
+      html += `<div style="color:var(--yellow)">📋 Остаток к оплате: <strong>${Math.max(0, remaining).toLocaleString('ru', {maximumFractionDigits:2})} ¥</strong>
+        <span style="color:var(--muted);font-size:11px">(из ${orderTotal.toLocaleString('ru', {maximumFractionDigits:2})} ¥)</span></div>`;
+    }
+  }
+
+  prev.innerHTML = html;
+}
+
+async function addPayment() {
+  const amount = parseFloat(document.getElementById('pf-amount').value);
+  if (!amount || amount <= 0) { alert('Введите сумму'); return; }
+  const paymentType = document.getElementById('pf-type').value;
+  const body = {
+    payment_type: paymentType,
+    amount_cny: amount,
+    commission_pct: parseFloat(document.getElementById('pf-commission').value) || 4.0,
+    yuan_rate: parseFloat(document.getElementById('pf-yuan-rate').value) || null,
+    payment_date: document.getElementById('pf-date').value || null,
+    notes: document.getElementById('pf-notes').value
+  };
+  try {
+    await api('/orders/' + orderId + '/payments', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(body)
+    });
+    closePaymentModal();
+    document.getElementById('pf-amount').value = '';
+    document.getElementById('pf-notes').value = '';
+    document.getElementById('payment-preview').innerHTML = '';
+
+    // Автосмена статуса
+    const curStatus = orderData?.status;
+    let newStatus = null;
+    if (paymentType === 'deposit' && curStatus === 'created') {
+      newStatus = 'deposit_paid';
+    } else if (paymentType === 'final' && (curStatus === 'deposit_paid' || curStatus === 'in_production')) {
+      newStatus = 'balance_paid';
+    }
+    if (newStatus) {
+      try {
+        await api('/orders/' + orderId + '/status?status=' + newStatus, {method: 'PUT'});
+      } catch(e) {
+        console.warn('Не удалось сменить статус:', e.message);
+      }
+    }
+
+    // Обновляем страницу
+    orderData = await api('/orders/' + orderId);
+    render();
+    await loadOrderPayments();
+  } catch(e) {
+    alert('Ошибка: ' + e.message);
+  }
+}
+
+async function deletePayment(paymentId) {
+  if (!confirm('Удалить оплату?')) return;
+  try {
+    await api('/orders/' + orderId + '/payments/' + paymentId, {method: 'DELETE'});
+    await loadOrderPayments();
+  } catch(e) {
+    alert('Ошибка: ' + e.message);
+  }
+}
+
+// ─── Invoice Upload ────────────────────────────────────────────────
+function triggerInvoiceUpload() {
+  document.getElementById('invoice-file-input').value = '';
+  document.getElementById('invoice-file-input').click();
+}
+
+async function handleInvoiceFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  // Show modal with spinner
+  const modal = document.getElementById('invoice-modal');
+  const body = document.getElementById('invoice-modal-body');
+  document.getElementById('invoice-modal-title').textContent = '📎 Загрузка накладной';
+  body.innerHTML = `<div style="padding:30px;text-align:center;color:var(--muted)">
+    <span class="spinner"></span>
+    <div id="ocr-status">Обрабатывается...</div>
+    <div style="font-size:12px;margin-top:8px;opacity:0.6">Для фото GPT-4o может занять 1-2 минуты</div>
+  </div>`;
+  modal.style.display = 'flex';
+
+  // Determine endpoint by file type
+  const isImageOrPdf = file.type.startsWith('image/') || file.type === 'application/pdf';
+  const endpoint = isImageOrPdf ? '/api/orders/' + orderId + '/import-photo' : '/api/orders/' + orderId + '/import-excel';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    const resp = await fetch(endpoint, { method: 'POST', body: formData });
+    if (!resp.ok) {
+      const errText = await resp.text();
+      throw new Error(errText || resp.statusText);
+    }
+    const result = await resp.json();
+    const items = result.items || result;
+
+    if (!Array.isArray(items) || items.length === 0) {
+      body.innerHTML = `
+        <div style="color:var(--yellow);margin-bottom:16px">Позиции не распознаны.</div>
+        <button class="btn btn-secondary" onclick="closeInvoiceModal()">Закрыть</button>`;
+      return;
+    }
+
+    // Show preview table
+    body.innerHTML = `
+      <div style="color:var(--muted);font-size:13px;margin-bottom:12px">
+        Распознано позиций: <strong style="color:var(--text)">${items.length}</strong>. Проверьте и нажмите «Добавить в заказ».
+      </div>
+      <div style="overflow-x:auto;margin-bottom:16px">
+        <table class="invoice-table">
+          <thead><tr>
+            <th>Наименование</th><th>Арт.</th><th>Цена (¥)</th><th>Кол-во</th>
+          </tr></thead>
+          <tbody id="invoice-preview-tbody">
+            ${items.map((it, i) => `<tr>
+              <td><input data-i="${i}" data-f="name_ru" value="${escHtml(it.name_ru || it.name || '')}"></td>
+              <td><input data-i="${i}" data-f="article" value="${escHtml(it.article || '')}"></td>
+              <td><input data-i="${i}" data-f="price_cny" type="number" value="${it.price_cny || it.price || 0}" style="width:80px"></td>
+              <td><input data-i="${i}" data-f="quantity" type="number" value="${it.quantity || it.qty || 1}" style="width:70px"></td>
+            </tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-green" onclick="confirmInvoiceItems()">✅ Добавить в заказ</button>
+        <button class="btn btn-secondary" onclick="closeInvoiceModal()">Отмена</button>
+      </div>`;
+  } catch(e) {
+    body.innerHTML = `
+      <div style="color:var(--red);margin-bottom:12px">Ошибка: ${escHtml(e.message)}</div>
+      <button class="btn btn-secondary" onclick="closeInvoiceModal()">Закрыть</button>`;
+  }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getInvoiceTableItems() {
+  const rows = document.querySelectorAll('#invoice-preview-tbody tr');
+  return Array.from(rows).map(row => {
+    const inputs = row.querySelectorAll('input[data-f]');
+    const item = {};
+    inputs.forEach(inp => { item[inp.dataset.f] = inp.value; });
+    return {
+      name_ru: item.name_ru || item.name_cn || (orderData?.supplier?.name || '') || item.article || '—',
+      article: item.article || null,
+      price_cny: parseFloat(item.price_cny) || 0,
+      quantity: parseInt(item.quantity) || 1,
+    };
+  }).filter(it => it.price_cny > 0 && it.quantity > 0);
+}
+
+async function confirmInvoiceItems() {
+  const items = getInvoiceTableItems();
+  if (!items.length) { alert('Нет позиций для добавления'); return; }
+
+  const body = document.getElementById('invoice-modal-body');
+  body.innerHTML = `<div style="padding:20px;text-align:center;color:var(--muted)">
+    <span class="spinner"></span>Добавляется ${items.length} позиций...
+  </div>`;
+
+  try {
+    await api('/orders/' + orderId + '/items', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(items),
+    });
+    orderData = await api('/orders/' + orderId);
+    closeInvoiceModal();
+    render();
+  } catch(e) {
+    body.innerHTML = `
+      <div style="color:var(--red);margin-bottom:12px">Ошибка добавления: ${escHtml(e.message)}</div>
+      <button class="btn btn-secondary" onclick="closeInvoiceModal()">Закрыть</button>`;
+  }
+}
+
+function closeInvoiceModal() {
+  document.getElementById('invoice-modal').style.display = 'none';
+}
+// ───────────────────────────────────────────────────────────────────
+
+
+// ─── Excel Invoice Import ─────────────────────────────────────────
+let excelImportItems = [];
+let importMode = "auto";
+let currentFileForPreview = null;
+let currentManualMapping = {};
+
+function setImportMode(mode) {
+  importMode = mode;
+  document.getElementById("modeAuto").style.background = mode === "auto" ? "#4a90d9" : "#888";
+  document.getElementById("modeManual").style.background = mode === "manual" ? "#e67e22" : "#888";
+  if (mode === "manual" && currentFileForPreview) {
+    loadManualPreview(currentFileForPreview);
+  } else if (mode === "auto") {
+    document.getElementById("manualMappingSection").style.display = "none";
+    if (currentFileForPreview && excelImportItems.length === 0) {
+      processExcelFile(currentFileForPreview);
+    }
+  }
+}
+
+async function loadManualPreview(file) {
+  const section = document.getElementById("manualMappingSection");
+  section.style.display = "block";
+  section.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)"><span class="spinner"></span> Загрузка превью...</div>';
+
+  const formData = new FormData();
+  formData.append("file", file);
+  try {
+    const resp = await fetch("/api/orders/" + orderId + "/import-excel-preview", {method:"POST", body: formData});
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({detail: resp.statusText}));
+      throw new Error(err.detail || resp.statusText);
+    }
+    const data = await resp.json();
+
+    const fieldOptions = ["skip","article","name_cn","price","boxes","per_box","qty","amount","photo","barcode"];
+    const fieldLabels = {"skip":"❌ Пропуск","article":"Артикул","name_cn":"Название CN","price":"Цена","boxes":"Коробки","per_box":"ШТ/КОР","qty":"Кол-во","amount":"Сумма","photo":"Фото","barcode":"Штрихкод"};
+
+    // Determine auto or saved mapping
+    const useMapping = data.supplier_saved_mapping || data.auto_mapping || {};
+
+    currentManualMapping = {};
+    let html = '<div style="overflow-x:auto"><table style="width:100%; border-collapse:collapse; font-size:12px;">';
+    html += "<tr>" + data.columns.map((col, i) => {
+      // Find which field maps to this column index
+      let autoField = "skip";
+      for (const [f, idx] of Object.entries(useMapping)) {
+        if (idx === i) { autoField = f; break; }
+      }
+      currentManualMapping[i] = autoField;
+      return '<th style="border:1px solid var(--border); padding:4px; background:var(--card2); text-align:center; min-width:80px;">' +
+        '<div style="font-size:11px; color:var(--muted); margin-bottom:4px; white-space:pre-line;">' + escHtml(col).replace(/\n/g,"<br>") + '</div>' +
+        '<select onchange="currentManualMapping[' + i + ']=this.value" style="width:100%; font-size:11px; background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:3px; padding:2px;">' +
+        fieldOptions.map(f => '<option value="' + f + '"' + (f===autoField?' selected':'') + '>' + fieldLabels[f] + '</option>').join("") +
+        '</select></th>';
+    }).join("") + "</tr>";
+
+    // Preview rows
+    (data.preview_rows || []).slice(0,3).forEach(row => {
+      html += "<tr>" + data.columns.map((_, i) => '<td style="border:1px solid var(--border); padding:3px; font-size:11px; color:var(--text);">' + escHtml(row[i] ?? "") + '</td>').join("") + "</tr>";
+    });
+    html += "</table></div>";
+
+    html += '<div style="margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">';
+    html += '<label style="font-size:12px;color:var(--muted);">Поставщик: <input id="supplierNameInput" type="text" placeholder="напр. ZD" style="padding:4px 8px; border:1px solid var(--border); border-radius:3px; margin-left:4px; background:var(--card); color:var(--text); font-size:12px; width:120px;"></label>';
+    html += '<button class="btn btn-green" onclick="doManualImport()" style="font-size:13px;">✅ Импортировать</button>';
+    html += '<button class="btn btn-secondary" onclick="closeExcelImportModal()" style="font-size:13px;">❌ Отмена</button>';
+    html += '</div>';
+
+    if (data.supplier_saved_mapping) {
+      html += '<div style="margin-top:6px;font-size:11px;color:var(--green);">✓ Загружен сохранённый маппинг поставщика</div>';
+    }
+
+    section.innerHTML = html;
+  } catch(e) {
+    section.innerHTML = '<div style="color:var(--red);padding:10px;">Ошибка загрузки превью: ' + escHtml(e.message) + '</div>';
+  }
+}
+
+async function doManualImport() {
+  // Invert mapping: {col_index: field} -> {field: col_index}
+  const mapping = {};
+  for (const [colIdx, field] of Object.entries(currentManualMapping)) {
+    if (field !== "skip") {
+      mapping[field] = parseInt(colIdx);
+    }
+  }
+
+  if (!mapping.price) {
+    alert("Укажите хотя бы колонку Цена!");
+    return;
+  }
+  if (!mapping.qty && !mapping.boxes) {
+    alert("Укажите колонку Кол-во или Коробки!");
+    return;
+  }
+
+  const section = document.getElementById("manualMappingSection");
+  section.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)"><span class="spinner"></span> Импортируется...</div>';
+
+  const formData = new FormData();
+  formData.append("file", currentFileForPreview);
+  formData.append("mapping", JSON.stringify(mapping));
+  const supplierInput = document.getElementById("supplierNameInput");
+  if (supplierInput && supplierInput.value.trim()) {
+    formData.append("supplier_name", supplierInput.value.trim());
+  }
+
+  try {
+    const resp = await fetch("/api/orders/" + orderId + "/import-excel-manual", {method:"POST", body: formData});
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({detail: resp.statusText}));
+      throw new Error(err.detail || resp.statusText);
+    }
+    const data = await resp.json();
+    closeExcelImportModal();
+    orderData = await api("/orders/" + orderId);
+    render();
+    alert("Импортировано " + data.imported + " позиций (ручной маппинг)!");
+  } catch(e) {
+    section.innerHTML = '<div style="color:var(--red);margin-bottom:12px;">Ошибка: ' + escHtml(e.message) + '</div>' +
+      '<button class="btn btn-secondary" onclick="closeExcelImportModal()">Закрыть</button>';
+  }
+}
+
+function openExcelImportModal() {
+  importMode = "auto";
+  currentFileForPreview = null;
+  currentManualMapping = {};
+  excelImportItems = [];
+  document.getElementById('excel-import-input').value = '';
+  const modal = document.getElementById('excel-import-modal');
+  document.getElementById('excel-import-body').innerHTML = `
+    <div id="excel-mode-toggle" style="margin-bottom:10px;">
+      <button id="modeAuto" onclick="setImportMode('auto')" style="padding:6px 14px; background:#4a90d9; color:white; border:none; border-radius:4px; cursor:pointer; margin-right:5px; font-size:13px;">🤖 Авто</button>
+      <button id="modeManual" onclick="setImportMode('manual')" style="padding:6px 14px; background:#888; color:white; border:none; border-radius:4px; cursor:pointer; font-size:13px;">🖐 Ручной</button>
+    </div>
+    <div class="drop-zone" id="excel-drop-zone" onclick="document.getElementById('excel-import-input').click()">
+      <div style="font-size:36px;margin-bottom:8px">📄</div>
+      <div>Перетащите .xlsx или .xls файл сюда или нажмите для выбора</div>
+    </div>
+    <div id="manualMappingSection" style="display:none; margin-top:10px;"></div>`;
+  modal.style.display = 'flex';
+  // Re-attach drag events
+  setTimeout(setupExcelDrop, 50);
+}
+
+function closeExcelImportModal() {
+  document.getElementById('excel-import-modal').style.display = 'none';
+  excelImportItems = [];
+  currentFileForPreview = null;
+  currentManualMapping = {};
+}
+
+function setupExcelDrop() {
+  const dz = document.getElementById('excel-drop-zone');
+  if (!dz) return;
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file) processExcelFile(file);
+  });
+}
+
+function handleExcelImport(input) {
+  const file = input.files[0];
+  if (file) processExcelFile(file);
+}
+
+async function processExcelFile(file) {
+  if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+    alert('Только .xlsx/.xls файлы');
+    return;
+  }
+
+  // Save file for manual mode
+  currentFileForPreview = file;
+
+  // If manual mode, show preview instead of auto-import
+  if (importMode === "manual") {
+    loadManualPreview(file);
+    return;
+  }
+
+  const body = document.getElementById('excel-import-body');
+  body.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)"><span class="spinner"></span>Обрабатывается...</div>';
+
+  try {
+    const formData = new FormData();
+    formData.append('file', file);
+    const resp = await fetch('/api/orders/' + orderId + '/import-excel', { method: 'POST', body: formData });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({detail: resp.statusText}));
+      throw new Error(err.detail || resp.statusText);
+    }
+    const data = await resp.json();
+    excelImportItems = data.items;
+    renderExcelImportPreview(data);
+  } catch(e) {
+    body.innerHTML = `<div style="color:var(--red);margin-bottom:12px">Ошибка: ${escHtml(e.message)}</div>
+      <button class="btn btn-secondary" onclick="closeExcelImportModal()">Закрыть</button>`;
+  }
+}
+
+function renderExcelImportPreview(data) {
+  const body = document.getElementById('excel-import-body');
+  if (!data.items.length) {
+    body.innerHTML = '<div style="color:var(--yellow);margin-bottom:16px">Позиции не найдены в файле.</div>' +
+      '<button class="btn btn-secondary" onclick="closeExcelImportModal()">Закрыть</button>';
+    return;
+  }
+  const totalCny = data.items.reduce((s, i) => s + i.total_cny, 0);
+  let h = `<div class="import-summary">Найдено: <b>${data.imported}</b> позиций, пропущено: ${data.skipped}</div>`;
+  h += '<div style="overflow-x:auto"><table class="import-preview-table"><thead><tr>';
+  h += '<th>#</th><th>Артикул</th><th>Название</th><th>Коробки</th><th>PCS</th><th>Кол-во</th><th>Цена ¥</th><th>Сумма ¥</th>';
+  h += '</tr></thead><tbody>';
+  data.items.forEach((item, i) => {
+    h += '<tr>';
+    h += '<td class="num">' + (i+1) + '</td>';
+    h += '<td>' + escHtml(item.article || '—') + '</td>';
+    h += '<td>' + escHtml(item.name_cn) + '</td>';
+    h += '<td class="num">' + item.ctn + '</td>';
+    h += '<td class="num">' + item.box_qty + '</td>';
+    h += '<td class="num">' + item.quantity + '</td>';
+    h += '<td class="price">' + item.price_cny.toFixed(2) + ' ¥</td>';
+    h += '<td class="total">' + item.total_cny.toFixed(2) + ' ¥</td>';
+    h += '</tr>';
+  });
+  h += '</tbody><tfoot><tr style="font-weight:700;border-top:2px solid var(--border)">';
+  h += '<td colspan="7" style="color:var(--muted);padding:10px">Итого:</td>';
+  h += '<td class="total" style="padding:10px">' + totalCny.toFixed(2) + ' ¥</td>';
+  h += '</tr></tfoot></table></div>';
+  h += '<div style="display:flex;gap:8px;margin-top:12px">';
+  h += '<button class="btn btn-green" onclick="confirmExcelImport()">✅ Добавить все позиции</button>';
+  h += '<button class="btn btn-secondary" onclick="closeExcelImportModal()">❌ Отмена</button>';
+  h += '</div>';
+  body.innerHTML = h;
+}
+
+async function confirmExcelImport() {
+  if (!excelImportItems.length) return;
+  const body = document.getElementById('excel-import-body');
+  body.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)"><span class="spinner"></span>Добавляется ' + excelImportItems.length + ' позиций...</div>';
+
+  try {
+    const resp = await fetch('/api/orders/' + orderId + '/import-excel-confirm', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(excelImportItems),
+    });
+    if (!resp.ok) throw new Error(await resp.text());
+    const data = await resp.json();
+    closeExcelImportModal();
+    orderData = await api('/orders/' + orderId);
+    render();
+    alert('Добавлено ' + data.added + ' позиций!');
+  } catch(e) {
+    body.innerHTML = '<div style="color:var(--red);margin-bottom:12px">Ошибка: ' + escHtml(e.message) + '</div>' +
+      '<button class="btn btn-secondary" onclick="closeExcelImportModal()">Закрыть</button>';
+  }
+}
+
+// Close modal on overlay click
+document.getElementById('excel-import-modal')?.addEventListener('click', function(e) {
+  if (e.target === this) closeExcelImportModal();
+});
+// ───────────────────────────────────────────────────────────────────
+
+
+// ─── Фото товара ─────────────────────────────────────────────────
+let _imageUploadItemId = null;
+const _imageFileInput = (() => {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = 'image/*';
+  inp.style.display = 'none';
+  inp.onchange = async () => {
+    const file = inp.files[0];
+    if (!file || !_imageUploadItemId) return;
+    const fd = new FormData();
+    fd.append('file', file);
+    try {
+      const r = await fetch(`/api/items/${_imageUploadItemId}/image`, {method:'POST', body: fd});
+      if (!r.ok) throw new Error(await r.text());
+      orderData = await api('/orders/' + orderId);
+      render();
+    } catch(e) {
+      alert('Ошибка загрузки фото: ' + e.message);
+    }
+  };
+  document.body.appendChild(inp);
+  return inp;
+})();
+
+function uploadItemImage(itemId) {
+  _imageUploadItemId = itemId;
+  _imageFileInput.value = '';
+  _imageFileInput.click();
+}
+
+function showItemImage(url) {
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:9999;cursor:zoom-out';
+  overlay.innerHTML = `<img src="${escHtml(url)}" style="max-width:90vw;max-height:90vh;border-radius:8px;box-shadow:0 0 40px rgba(0,0,0,0.8)">`;
+  overlay.onclick = () => overlay.remove();
+  document.body.appendChild(overlay);
+}
+// ─────────────────────────────────────────────────────────────────
+
+async function deleteOrder() {
+  if (!confirm("Удалить заказ #" + orderId + " и все его товары? Это действие необратимо!")) return;
+  try {
+    await fetch("/api/orders/" + orderId, {method: "DELETE"});
+    alert("Заказ удалён");
+    window.location.href = "/";
+  } catch(e) {
+    alert("Ошибка: " + e.message);
+  }
+}
+
+function getAvgRateAndUzhou() {
+  const dep = orderPayments.find(p => p.payment_type === 'deposit' || p.operation === 'deposit');
+  const fin = orderPayments.find(p => p.payment_type === 'final' || p.operation === 'final');
+  const dep_amount = dep ? (dep.amount_cny || 0) : 0;
+  const dep_comm = dep ? (dep.commission_cny || 0) : 0;
+  const dep_total_cny = dep_amount + dep_comm;
+  const dep_rate = dep ? (dep.yuan_rate || 0) : 0;
+  const dep_total_rub = dep_rate ? dep_total_cny * dep_rate : 0;
+  const fin_amount = fin ? (fin.amount_cny || 0) : 0;
+  const fin_comm = fin ? (fin.commission_cny || 0) : 0;
+  const fin_total_cny = fin_amount + fin_comm;
+  const fin_rate = fin ? (fin.yuan_rate || 0) : 0;
+  const fin_total_rub = fin_rate ? fin_total_cny * fin_rate : 0;
+  const total_rub = dep_total_rub + fin_total_rub;
+  const total_cny_wc = dep_total_cny + fin_total_cny;
+  const total_amount = dep_amount + fin_amount;
+  const total_comm = dep_comm + fin_comm;
+  const avg_rate = (total_cny_wc > 0 && total_rub > 0) ? total_rub / total_cny_wc : (orderData?.yuan_rate || 0);
+  const avg_uzhou_pct = total_amount > 0 ? total_comm / total_amount * 100 : 3.0;
+  return { avg_rate, avg_uzhou_pct, dep, fin, dep_total_cny, dep_total_rub, fin_total_cny, fin_total_rub, total_rub, total_cny_wc, total_comm };
+}
+
+function renderPaymentStats() {
+  const div = document.getElementById('payment-stat-row');
+  if (!div) return;
+  if (!orderPayments || !orderPayments.length) { div.innerHTML = ''; return; }
+
+  const { avg_rate, avg_uzhou_pct, dep, fin, dep_total_cny, dep_total_rub, fin_total_cny, fin_total_rub, total_rub, total_cny_wc, total_comm } = getAvgRateAndUzhou();
+
+  const dep_date_str = dep ? (dep.payment_date || dep.created_at ? new Date(dep.payment_date || dep.created_at).toLocaleDateString('ru-RU') : '—') : '—';
+  const fin_date_str = fin ? (fin.payment_date || fin.created_at ? new Date(fin.payment_date || fin.created_at).toLocaleDateString('ru-RU') : '—') : '—';
+  const dep_comm = dep ? (dep.commission_cny || 0) : 0;
+  const fin_comm = fin ? (fin.commission_cny || 0) : 0;
+  const orderTotalCny = orderData?.total_cny || 0;
+  const dep_amount = dep ? (dep.amount_cny || 0) : 0;
+  const fin_amount = fin ? (fin.amount_cny || 0) : 0;
+  const remaining = Math.max(0, orderTotalCny - dep_amount - fin_amount);
+
+  let html = '<div class="stat-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">';
+
+  if (dep) {
+    html += `<div class="stat-box">
+      <div class="label">📅 Депозит (${dep_date_str})</div>
+      <div class="value" style="font-size:15px">${dep_total_cny.toLocaleString('ru', {maximumFractionDigits:2})} ¥</div>
+      <div style="font-size:12px;color:var(--green)">${dep_total_rub ? dep_total_rub.toLocaleString('ru') + ' ₽' : '—'}</div>
+      <div style="font-size:11px;color:var(--muted)">ком. ${dep_comm.toLocaleString('ru', {maximumFractionDigits:2})} ¥</div>
+    </div>`;
+  }
+
+  if (fin) {
+    html += `<div class="stat-box">
+      <div class="label">📅 Остаток (${fin_date_str})</div>
+      <div class="value" style="font-size:15px">${fin_total_cny.toLocaleString('ru', {maximumFractionDigits:2})} ¥</div>
+      <div style="font-size:12px;color:var(--green)">${fin_total_rub ? fin_total_rub.toLocaleString('ru') + ' ₽' : '—'}</div>
+      <div style="font-size:11px;color:var(--muted)">ком. ${fin_comm.toLocaleString('ru', {maximumFractionDigits:2})} ¥</div>
+    </div>`;
+  }
+
+  if (remaining > 1) {
+    html += `<div class="stat-box">
+      <div class="label">⏳ Остаток к оплате</div>
+      <div class="value" style="font-size:15px;color:var(--yellow)">${remaining.toLocaleString('ru', {maximumFractionDigits:2})} ¥</div>
+    </div>`;
+  }
+
+  if (total_rub > 0) {
+    html += `<div class="stat-box">
+      <div class="label">💰 Итого потрачено</div>
+      <div class="value" style="color:var(--green)">${total_rub.toLocaleString('ru')} ₽</div>
+    </div>`;
+  }
+
+  if (avg_rate > 0 && orderPayments.some(p => p.yuan_rate)) {
+    html += `<div class="stat-box">
+      <div class="label">📊 Средний курс</div>
+      <div class="value" style="font-size:16px">${avg_rate.toFixed(3)} ₽/¥</div>
+    </div>`;
+  }
+
+  if (total_comm > 0) {
+    html += `<div class="stat-box">
+      <div class="label">🏦 Ком. Учжоу ср.</div>
+      <div class="value" style="font-size:16px">${avg_uzhou_pct.toFixed(2)}%</div>
+      <div style="font-size:11px;color:var(--muted)">${total_comm.toLocaleString('ru', {maximumFractionDigits:2})} ¥</div>
+    </div>`;
+  }
+
+  html += '</div>';
+  div.innerHTML = html;
+}
+
+
+// ─── Photo Invoice Import (OCR) ──────────────────────────────────
+let photoPreviewData = null;
+let photoManualMapping = {};
+
+function openPhotoImportModal() {
+  photoPreviewData = null;
+  photoManualMapping = {};
+  document.getElementById('photo-import-input').value = '';
+  const section = document.getElementById('photoMappingSection');
+  section.style.display = 'none';
+  section.innerHTML = '';
+  document.getElementById('photo-import-body').querySelector('.drop-zone').style.display = 'block';
+  document.getElementById('photo-import-modal').style.display = 'flex';
+  // drag events
+  setTimeout(setupPhotoDrop, 50);
+}
+
+function closePhotoImportModal() {
+  document.getElementById('photo-import-modal').style.display = 'none';
+}
+
+function setupPhotoDrop() {
+  const zone = document.getElementById('photo-drop-zone');
+  if (!zone) return;
+  zone.ondragover = (e) => { e.preventDefault(); zone.style.borderColor = 'var(--accent)'; };
+  zone.ondragleave = () => { zone.style.borderColor = 'var(--border)'; };
+  zone.ondrop = (e) => {
+    e.preventDefault();
+    zone.style.borderColor = 'var(--border)';
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      const input = document.getElementById('photo-import-input');
+      const dt = new DataTransfer();
+      dt.items.add(files[0]);
+      input.files = dt.files;
+      handlePhotoImportFile(input);
+    }
+  };
+}
+
+document.getElementById('photo-import-modal')?.addEventListener('click', function(e) {
+  if (e.target === this) closePhotoImportModal();
+});
+
+async function handlePhotoImportFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+
+  const section = document.getElementById('photoMappingSection');
+  section.style.display = 'block';
+  section.innerHTML = '<div style="padding:30px;text-align:center;color:var(--muted)"><span class="spinner"></span><div style="margin-top:10px;">🔍 Распознаю фото через GPT-4o Vision...</div><div style="font-size:12px;margin-top:6px;opacity:0.6">Это может занять 20-60 секунд</div></div>';
+
+  // Hide drop zone
+  document.getElementById('photo-drop-zone').style.display = 'none';
+
+  const formData = new FormData();
+  formData.append('file', file);
+
+  try {
+    const resp = await fetch('/api/orders/' + orderId + '/import-photo-preview', { method: 'POST', body: formData });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({detail: resp.statusText}));
+      throw new Error(err.detail || resp.statusText);
+    }
+    const data = await resp.json();
+
+    if (data.error) {
+      section.innerHTML = '<div style="color:var(--yellow);padding:16px;">⚠️ ' + escHtml(data.error) + '</div>' +
+        '<button class="btn btn-secondary" onclick="closePhotoImportModal()" style="margin-top:8px;">Закрыть</button>';
+      return;
+    }
+
+    photoPreviewData = data;
+    renderPhotoMapping(data);
+  } catch(e) {
+    section.innerHTML = '<div style="color:var(--red);padding:16px;">Ошибка: ' + escHtml(e.message) + '</div>' +
+      '<div style="margin-top:8px;"><button class="btn btn-secondary" onclick="closePhotoImportModal()">Закрыть</button> ' +
+      '<button class="btn btn-primary" onclick="retryPhotoImport()" style="margin-left:6px;">🔄 Повторить</button></div>';
+  }
+}
+
+function retryPhotoImport() {
+  document.getElementById('photo-drop-zone').style.display = 'block';
+  document.getElementById('photoMappingSection').style.display = 'none';
+  document.getElementById('photo-import-input').value = '';
+}
+
+function renderPhotoMapping(data) {
+  const section = document.getElementById('photoMappingSection');
+  const columns = data.columns || [];
+  const rows = data.preview_rows || [];
+  const useMapping = data.supplier_saved_mapping || data.auto_mapping || {};
+
+  const fieldOptions = ["skip","article","name_cn","price","boxes","per_box","qty","amount","photo","barcode"];
+  const fieldLabels = {"skip":"❌ Не выгружать","article":"Артикул","name_cn":"Название CN","price":"Цена","boxes":"Коробки","per_box":"ШТ/КОР","qty":"Кол-во","amount":"Сумма","photo":"Фото","barcode":"Штрихкод"};
+
+  photoManualMapping = {};
+  let html = '<div style="font-size:13px;color:var(--muted);margin-bottom:8px;">Распознано колонок: <strong style="color:var(--text)">' + columns.length + '</strong>, строк: <strong style="color:var(--text)">' + rows.length + '</strong></div>';
+  html += '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12px;">';
+
+  // Header row with dropdowns
+  html += '<tr>';
+  columns.forEach((col, i) => {
+    let autoField = "skip";
+    for (const [f, idx] of Object.entries(useMapping)) {
+      if (idx === i) { autoField = f; break; }
+    }
+    photoManualMapping[i] = autoField;
+
+    const origText = col.original || '';
+    const enText = col.en || '';
+    const ruText = col.ru || '';
+
+    html += '<th style="border:1px solid var(--border);padding:6px;background:var(--card2);text-align:center;min-width:90px;vertical-align:top;">';
+    html += '<div style="font-size:10px;color:var(--yellow);margin-bottom:2px;">' + escHtml(origText) + '</div>';
+    html += '<div style="font-size:10px;color:var(--muted);margin-bottom:2px;">' + escHtml(enText) + '</div>';
+    html += '<div style="font-size:10px;color:var(--accent);margin-bottom:4px;">' + escHtml(ruText) + '</div>';
+    html += '<select onchange="photoManualMapping[' + i + ']=this.value" style="width:100%;font-size:11px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:3px;padding:2px;">';
+    fieldOptions.forEach(f => {
+      html += '<option value="' + f + '"' + (f === autoField ? ' selected' : '') + '>' + fieldLabels[f] + '</option>';
+    });
+    html += '</select></th>';
+  });
+  html += '</tr>';
+
+  // Data preview rows
+  rows.slice(0, 5).forEach(row => {
+    html += '<tr>';
+    columns.forEach((_, i) => {
+      const val = (row && i < row.length) ? row[i] : '';
+      html += '<td style="border:1px solid var(--border);padding:4px;font-size:11px;color:var(--text);">' + escHtml(String(val)) + '</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</table></div>';
+
+  // Supplier name + buttons
+  html += '<div style="margin-top:10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;">';
+  html += '<label style="font-size:12px;color:var(--muted);">Поставщик: <input id="photoSupplierName" type="text" placeholder="напр. ZD" style="padding:4px 8px;border:1px solid var(--border);border-radius:3px;margin-left:4px;background:var(--card);color:var(--text);font-size:12px;width:120px;"></label>';
+  html += '<button class="btn btn-green" onclick="doPhotoManualImport()" style="font-size:13px;background:#27ae60;color:#fff;padding:6px 16px;border:none;border-radius:4px;cursor:pointer;">✅ Импортировать</button>';
+  html += '<button class="btn btn-secondary" onclick="closePhotoImportModal()" style="font-size:13px;padding:6px 16px;border:none;border-radius:4px;cursor:pointer;">❌ Отмена</button>';
+  html += '<button class="btn btn-secondary" onclick="retryPhotoImport()" style="font-size:13px;padding:6px 16px;border:none;border-radius:4px;cursor:pointer;">🔄 Другое фото</button>';
+  html += '</div>';
+
+  if (data.supplier_saved_mapping) {
+    html += '<div style="margin-top:6px;font-size:11px;color:var(--green);">✓ Загружен сохранённый маппинг поставщика</div>';
+  }
+
+  section.innerHTML = html;
+}
+
+async function doPhotoManualImport() {
+  // Invert mapping: {col_index: field} -> {field: col_index}
+  const mapping = {};
+  for (const [colIdx, field] of Object.entries(photoManualMapping)) {
+    if (field !== "skip") {
+      mapping[field] = parseInt(colIdx);
+    }
+  }
+
+  if (!mapping.price) {
+    alert("Укажите хотя бы колонку Цена!");
+    return;
+  }
+  if (!mapping.qty && !mapping.boxes) {
+    alert("Укажите колонку Кол-во или Коробки!");
+    return;
+  }
+
+  const section = document.getElementById('photoMappingSection');
+  section.innerHTML = '<div style="padding:20px;text-align:center;color:var(--muted)"><span class="spinner"></span> Импортируется...</div>';
+
+  const formData = new FormData();
+  formData.append('mapping', JSON.stringify(mapping));
+  formData.append('raw_rows', JSON.stringify(photoPreviewData.preview_rows));
+  const supplierInput = document.getElementById('photoSupplierName');
+  if (supplierInput && supplierInput.value.trim()) {
+    formData.append('supplier_name', supplierInput.value.trim());
+  }
+
+  try {
+    const resp = await fetch('/api/orders/' + orderId + '/import-photo-manual', { method: 'POST', body: formData });
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({detail: resp.statusText}));
+      throw new Error(err.detail || resp.statusText);
+    }
+    const data = await resp.json();
+    closePhotoImportModal();
+    orderData = await api('/orders/' + orderId);
+    render();
+    alert('✅ ' + data.message);
+  } catch(e) {
+    section.innerHTML = '<div style="color:var(--red);margin-bottom:12px;">Ошибка: ' + escHtml(e.message) + '</div>' +
+      '<button class="btn btn-secondary" onclick="closePhotoImportModal()">Закрыть</button>';
+  }
+}
+
+load();
+</script>
+
+  <!-- PHOTO IMPORT MODAL -->
+  <input type="file" id="photo-import-input" accept="image/*,.pdf" style="display:none" onchange="handlePhotoImportFile(this)">
+  <div id="photo-import-modal" class="modal-overlay" style="display:none">
+    <div class="modal-box" style="max-width:950px">
+      <div class="modal-title">📷 Импорт из фото накладной</div>
+      <div id="photo-import-body">
+        <div class="drop-zone" id="photo-drop-zone" onclick="document.getElementById('photo-import-input').click()" style="border:2px dashed var(--border);border-radius:8px;padding:30px;text-align:center;cursor:pointer;margin-bottom:12px;">
+          <div style="font-size:36px;margin-bottom:8px">📷</div>
+          <div style="color:var(--muted)">Нажмите или перетащите фото накладной (JPG, PNG, PDF)</div>
+        </div>
+        <div id="photoMappingSection" style="display:none;margin-top:10px;"></div>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+*.pyo
+.env
+
+# Database
+*.db
+*.db.bak*
+*.sql.gz
+
+# Backups
+*.bak*
+*.backup.*
+*.tar.gz
+backup_*/
+
+# Uploads & exports
+uploads/
+exports/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Debug/test files
+test_*.html
+debug_*.html
+simple_test.html
+quick_fix.html
+console_test.html
+
+# Old backup HTML files
+frontend/*.bak*
+frontend/*.backup.*
+frontend/calc.html
+frontend/invoice.html
+
+# Logs
+*.log

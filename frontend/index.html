@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>China Tracker</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #1a1d27; --card2: #22263a;
+    --accent: #4a90e8; --green: #22c55e; --yellow: #f59e0b;
+    --red: #ef4444; --text: #e8eaf0; --muted: #8892a4; --border: #2d3348;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, sans-serif; font-size: 14px; }
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; background: var(--card); border-right: 1px solid var(--border); padding: 20px 0; flex-shrink: 0; }
+  .logo { padding: 0 20px 20px; font-size: 18px; font-weight: 700; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .nav-item { padding: 10px 20px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--muted); border-radius: 6px; margin: 2px 8px; }
+  .nav-item:hover { background: var(--card2); color: var(--text); }
+  .nav-item.active { background: var(--accent); color: #fff; }
+  .main { flex: 1; padding: 32px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  .stat-value { font-size: 28px; font-weight: 700; }
+  .blue { color: var(--accent); } .green { color: var(--green); } .yellow { color: var(--yellow); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .card-title { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--muted); font-size: 12px; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--card2); }
+  .badge { padding: 3px 8px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .badge-gray { background: rgba(136,146,164,.2); color: var(--muted); }
+  .badge-blue { background: rgba(74,144,232,.2); color: var(--accent); }
+  .badge-yellow { background: rgba(245,158,11,.2); color: var(--yellow); }
+  .badge-green { background: rgba(34,197,94,.2); color: var(--green); }
+  .badge-red { background: rgba(239,68,68,.2); color: var(--red); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: .85; }
+  .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+  .btn-green { background: var(--green); color: #fff; }
+  .btn-sm { padding: 4px 10px; font-size: 12px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .col { flex: 1; min-width: 200px; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; }
+  .form-group { margin-bottom: 14px; }
+  .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; }
+  .form-input { width: 100%; background: var(--card2); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 8px; font-size: 14px; }
+  .balance-big { font-size: 48px; font-weight: 700; color: var(--green); }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px; width: 480px; max-width: 95vw; max-height: 90vh; overflow-y: auto; }
+  .modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+  .modal-footer { display: flex; gap: 10px; margin-top: 20px; }
+  .status-filter-btn { padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--card2); color: var(--muted); cursor: pointer; font-size: 12px; }
+  .status-filter-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .table-wrap { overflow-x: auto; }
+  
+  /* Стили для подсветки полей, влияющих на расчёт */
+  .cost-highlight {
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-weight: 500;
+  }
+  
+  .cost-highlight:hover {
+    background: rgba(245, 158, 11, 0.25);
+    border-color: rgba(245, 158, 11, 0.5);
+  }
+  
+  .cost-tooltip {
+    position: relative;
+    cursor: help;
+  }
+  
+  .cost-tooltip:hover::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 12px;
+    color: var(--text);
+    white-space: nowrap;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+  
+
+  .btn-danger { background: rgba(239,68,68,.15); color: var(--red); border: 1px solid rgba(239,68,68,.3); }
+  .btn-danger:hover { background: rgba(239,68,68,.3); }
+  @media(max-width:768px) { .sidebar { width: 60px; } .sidebar span:last-child { display: none; } .main { padding: 16px; } }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="logo"><span>🇨🇳</span> <span>China</span></div>
+    <nav>
+      <div class="nav-item active" onclick="showPage('dashboard',this)"><span>📊</span><span>Дашборд</span></div>
+      <div class="nav-item" onclick="showPage('orders',this)"><span>📦</span><span>Заказы</span></div>
+      <div class="nav-item" onclick="showPage('uzhou',this)"><span>💰</span><span>Учжоу</span></div>
+      <div class="nav-item" onclick="showPage('suppliers',this)"><span>🏪</span><span>Поставщики</span></div>
+      <div class="nav-item" onclick="showPage('delivery',this)"><span>🚚</span><span>Доставка</span></div>
+      <div class="nav-item" onclick="showPage('analytics',this)"><span>📈</span><span>Аналитика</span></div>
+      <div class="nav-item" onclick="showPage('products',this)"><span>🗂️</span><span>Товары</span></div>
+    </nav>
+  </aside>
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="flex-between" style="margin-bottom:24px">
+        <div class="page-title">Дашборд</div>
+        <button class="btn btn-primary" onclick="openModal('modal-new-order')">+ Новый заказ</button>
+      </div>
+      <!-- Строка 1: финансовый обзор -->
+      <div class="stats-grid" style="margin-bottom:12px">
+        <div class="stat-card"><div class="stat-label">Сумма всех заказов (¥)</div><div class="stat-value blue" id="stat-total-sum">—</div></div>
+        <div class="stat-card"><div class="stat-label">Оплачено через Учжоу (¥)</div><div class="stat-value green" id="stat-total-paid">—</div></div>
+        <div class="stat-card"><div class="stat-label">Остаток к оплате (¥)</div><div class="stat-value yellow" id="stat-remaining">—</div></div>
+        <div class="stat-card"><div class="stat-label">Баланс Учжоу (¥)</div><div class="stat-value green" id="stat-balance">—</div></div>
+      </div>
+      <!-- Строка 2: статусы заказов -->
+      <div class="stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-label">Всего заказов</div><div class="stat-value" id="stat-total-orders">—</div></div>
+        <div class="stat-card"><div class="stat-label">💛 Только депозит</div><div class="stat-value yellow" id="stat-deposit-only">—</div></div>
+        <div class="stat-card"><div class="stat-label">🚚 Оплачены, в пути</div><div class="stat-value blue" id="stat-transit">—</div></div>
+        <div class="stat-card"><div class="stat-label">✅ Получено заказов</div><div class="stat-value green" id="stat-received">—</div></div>
+        <div class="stat-card"><div class="stat-label">📦 Сумма полученных (¥)</div><div class="stat-value green" id="stat-received-sum">—</div></div>
+        <div class="stat-card"><div class="stat-label">🏪 Поставщиков</div><div class="stat-value" id="stat-suppliers">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Последние заказы</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Поставщик</th><th>Сумма (¥)</th><th>Статус</th><th>Дата</th><th></th></tr></thead>
+            <tbody id="dashboard-orders-tbody"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ORDERS -->
+    <div id="page-orders" class="page">
+      <div class="flex-between" style="margin-bottom:24px">
+        <div class="page-title">Заказы</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-primary" onclick="openModal('modal-new-order')">+ Новый заказ</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap" id="status-filters">
+          <button class="status-filter-btn active" data-status="" onclick="setStatusFilter(this,'')">Все</button>
+          <button class="status-filter-btn" data-status="created" onclick="setStatusFilter(this,'created')">Созданы</button>
+          <button class="status-filter-btn" data-status="deposit_paid" onclick="setStatusFilter(this,'deposit_paid')">Депозит</button>
+          <button class="status-filter-btn" data-status="balance_paid" onclick="setStatusFilter(this,'balance_paid')">Оплачен</button>
+          <button class="status-filter-btn" data-status="shipped" onclick="setStatusFilter(this,'shipped')">В пути</button>
+          <button class="status-filter-btn" data-status="received" onclick="setStatusFilter(this,'received')">Получены</button>
+        </div>
+        <input id="orders-search" class="form-input" placeholder="Поиск..." oninput="renderOrders()" style="margin-bottom:12px">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Поставщик</th><th>Товаров</th><th>Сумма (¥)</th><th>Себестоимость (₽)</th><th>Статус</th><th>Дата</th><th></th><th></th></tr></thead>
+            <tbody id="orders-tbody"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- UZHOU -->
+    <div id="page-uzhou" class="page">
+      <div class="flex-between" style="margin-bottom:24px">
+        <div class="page-title">Кошелёк Учжоу</div>
+        <button class="btn btn-primary" onclick="openModal('modal-uzhou-deposit')">+ Пополнить</button>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card" style="text-align:center">
+          <div class="stat-label">Текущий баланс</div>
+          <div class="balance-big" id="uzhou-balance">—</div>
+          <div style="color:var(--muted)">¥</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">История операций</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Дата</th><th>Тип</th><th>Сумма (¥)</th><th>Баланс после</th><th>Описание</th></tr></thead>
+            <tbody id="uzhou-tbody"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUPPLIERS -->
+    <div id="page-suppliers" class="page">
+      <div class="flex-between" style="margin-bottom:24px">
+        <div class="page-title">Поставщики</div>
+        <button class="btn btn-primary" onclick="openModal('modal-new-supplier')">+ Добавить</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Название</th><th>WeChat ID</th><th>WeChat группа</th><th>Заметки</th><th></th></tr></thead>
+            <tbody id="suppliers-tbody"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- AGENTS -->
+    <div id="page-agents" class="page">
+      <div class="flex-between" style="margin-bottom:24px">
+        <div class="page-title">Агенты</div>
+        <button class="btn btn-primary" onclick="openModal('modal-new-agent')">+ Добавить</button>
+      </div>
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Имя</th><th>WeChat ID</th><th>WeChat группа</th><th>Комиссия %</th><th>Баланс (¥)</th><th>Заметки</th><th></th></tr></thead>
+            <tbody id="agents-tbody"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DELIVERY -->
+    <div id="page-delivery" class="page">
+      <div class="page-title">Доставка</div>
+      <div class="row">
+        <div class="card col">
+          <div class="card-title">🚛 Лёша</div>
+          <div>В пути: <strong id="lesha-transit">—</strong></div>
+          <div>Завершено: <strong id="lesha-done">—</strong></div>
+        </div>
+        <div class="card col">
+          <div class="card-title">🚛 Женя</div>
+          <div>В пути: <strong id="zhenya-transit">—</strong></div>
+          <div>Завершено: <strong id="zhenya-done">—</strong></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="flex-between" style="margin-bottom:16px">
+          <div class="card-title" style="margin:0">📋 Перевозчики</div>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-new-carrier')">+ Добавить</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Имя</th><th>WeChat ID</th><th>WeChat группа</th><th>Заметки</th><th></th></tr></thead>
+            <tbody id="carriers-tbody"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Загрузка...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🧮 Калькулятор доставки</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">
+          <div class="form-group"><label>Вес (кг)</label><input type="number" id="d-weight" placeholder="0" class="form-input"></div>
+          <div class="form-group"><label>Ставка $/кг</label><input type="number" id="d-usd-kg" placeholder="2.5" class="form-input"></div>
+          <div class="form-group"><label>Курс $ (₽) — вручную</label><input type="number" id="d-usd-rate" placeholder="90" class="form-input"></div>
+          <div class="form-group"><label>Погрузка (₽)</label><input type="number" id="d-loading" placeholder="0" class="form-input"></div>
+          <div class="form-group"><label>ТК до Новороссийска (₽)</label><input type="number" id="d-tc" placeholder="0" class="form-input"></div>
+          <div class="form-group"><label>Доп расходы (₽)</label><input type="number" id="d-extra" placeholder="0" class="form-input" data-tooltip="Дополнительные расходы: таможня, сертификация и т.д."></div>
+          <div class="form-group"><label>Страховка (₽)</label><input type="number" id="d-insurance" placeholder="0" class="form-input" data-tooltip="Страховка груза (₽)"></div>
+        </div>
+        <button class="btn btn-primary" onclick="calcDelivery()">Рассчитать</button>
+        <div id="delivery-result" style="display:none;margin-top:16px;padding:16px;background:var(--card2);border-radius:8px"></div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div id="page-analytics" class="page">
+      <div class="page-title">Аналитика</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Всего закуплено (¥)</div><div class="stat-value blue" id="an-total-cny">—</div></div>
+        <div class="stat-card"><div class="stat-label">Доставка итого (₽)</div><div class="stat-value" id="an-total-rub">—</div></div>
+        <div class="stat-card"><div class="stat-label">Средний % доставки</div><div class="stat-value yellow" id="an-avg-pct">—</div></div>
+        <div class="stat-card"><div class="stat-label">Поставщиков</div><div class="stat-value" id="an-suppliers">—</div></div>
+      </div>
+      <div class="row">
+        <div class="card col">
+          <div class="card-title">По поставщикам</div>
+          <table>
+            <thead><tr><th>Поставщик</th><th>Заказов</th><th>Сумма (¥)</th></tr></thead>
+            <tbody id="an-suppliers-tbody"></tbody>
+          </table>
+        </div>
+        <div class="card col">
+          <div class="card-title">Движение баланса Учжоу</div>
+          <div id="an-uzhou-chart"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <div id="page-products" class="page">
+      <div class="page-title">📦 Товары</div>
+      <div class="card" style="margin-bottom:8px">
+        <input id="products-search" class="form-input" type="text" placeholder="🔍 Поиск по артикулу или названию (от 2 символов)..." style="width:100%;box-sizing:border-box;">
+      </div>
+      <div class="card" style="margin-bottom:16px;padding:12px">
+        <button id="catalog-toggle-btn" class="btn btn-secondary" onclick="toggleCatalog()" style="margin-bottom:0">📂 Каталог ▼</button>
+        <div id="catalog-tree" style="display:none;margin-top:12px;max-height:400px;overflow-y:auto;font-size:13px"></div>
+      </div>
+      <div class="table-wrap">
+        <table id="products-table">
+          <thead><tr>
+            <th>Артикул</th><th>Название</th><th>Цена</th><th>Ед.</th><th>Штрихкоды</th>
+          </tr></thead>
+          <tbody id="products-tbody">
+            <tr><td colspan="5" style="text-align:center;color:var(--muted)">Введите поисковый запрос или выберите раздел каталога</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- MODALS -->
+<div id="modal-new-order" class="modal-overlay">
+  <div class="modal">
+    <h3>Новый заказ</h3>
+    <div class="form-group"><label>Поставщик</label><select id="order-supplier-id" class="form-input"></select></div>
+    <div class="form-group"><label>📅 Дата заказа</label><input type="date" id="order-date" class="form-input" value="2026-03-30"></div>
+    <div class="form-group"><label>Курс юаня (₽) — необязательно</label><input type="number" id="order-yuan-rate" class="form-input" placeholder="11.65" step="0.01"></div>
+    <div class="form-group"><label>Количество коробок — необязательно</label><input type="number" id="order-boxes-count" class="form-input" placeholder="0" min="0"></div>
+    <div class="form-group"><label>Количество грузовых мест — необязательно</label><input type="number" id="order-cargo-places" class="form-input" placeholder="0" min="0"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="order-notes" class="form-input" rows="3"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-new-order')">Отмена</button>
+      <button class="btn btn-primary" onclick="createOrder()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-uzhou-deposit" class="modal-overlay">
+  <div class="modal">
+    <h3>Пополнить баланс Учжоу</h3>
+    <div class="form-group"><label>Сумма (¥)</label><input type="number" id="dep-amount" class="form-input" placeholder="100000"></div>
+    <div class="form-group"><label>Курс юаня (₽)</label><input type="number" id="dep-rate" class="form-input" placeholder="11.65"></div>
+    <div class="form-group"><label>Дата</label><input type="date" id="dep-date" class="form-input"></div>
+    <div class="form-group"><label>Заметки</label><input type="text" id="dep-notes" class="form-input"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-uzhou-deposit')">Отмена</button>
+      <button class="btn btn-green" onclick="addDeposit()">Пополнить</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-new-supplier" class="modal-overlay">
+  <div class="modal">
+    <h3>Новый поставщик</h3>
+    <div class="form-group"><label>Название</label><input type="text" id="sup-name" class="form-input"></div>
+    <div class="form-group"><label>WeChat ID</label><input type="text" id="sup-wechat" class="form-input"></div>
+    <div class="form-group"><label>WeChat группа</label><input type="text" id="sup-wechat-group" class="form-input" placeholder="Название группы в WeChat"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="sup-notes" class="form-input" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-new-supplier')">Отмена</button>
+      <button class="btn btn-primary" onclick="createSupplier()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-edit-supplier" class="modal-overlay">
+  <div class="modal">
+    <h3>Редактировать поставщика</h3>
+    <input type="hidden" id="edit-sup-id">
+    <div class="form-group"><label>Название</label><input type="text" id="edit-sup-name" class="form-input"></div>
+    <div class="form-group"><label>WeChat ID</label><input type="text" id="edit-sup-wechat" class="form-input"></div>
+    <div class="form-group"><label>WeChat группа</label><input type="text" id="edit-sup-wechat-group" class="form-input" placeholder="Название группы в WeChat"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="edit-sup-notes" class="form-input" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-supplier')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveEditSupplier()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-new-agent" class="modal-overlay">
+  <div class="modal">
+    <h3>Новый агент</h3>
+    <div class="form-group"><label>Имя</label><input type="text" id="ag-name" class="form-input"></div>
+    <div class="form-group"><label>WeChat ID</label><input type="text" id="ag-wechat" class="form-input"></div>
+    <div class="form-group"><label>WeChat группа</label><input type="text" id="ag-wechat-group" class="form-input" placeholder="Название группы в WeChat"></div>
+    <div class="form-group"><label>Комиссия %</label><input type="number" id="ag-commission" class="form-input" value="3" step="0.1"></div>
+    <div class="form-group"><label>Баланс (¥)</label><input type="number" id="ag-balance" class="form-input" value="0" step="0.01"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="ag-notes" class="form-input" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-new-agent')">Отмена</button>
+      <button class="btn btn-primary" onclick="createAgent()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-edit-agent" class="modal-overlay">
+  <div class="modal">
+    <h3>Редактировать агента</h3>
+    <input type="hidden" id="edit-ag-id">
+    <div class="form-group"><label>Имя</label><input type="text" id="edit-ag-name" class="form-input"></div>
+    <div class="form-group"><label>WeChat ID</label><input type="text" id="edit-ag-wechat" class="form-input"></div>
+    <div class="form-group"><label>WeChat группа</label><input type="text" id="edit-ag-wechat-group" class="form-input"></div>
+    <div class="form-group"><label>Комиссия %</label><input type="number" id="edit-ag-commission" class="form-input" step="0.1"></div>
+    <div class="form-group"><label>Баланс (¥)</label><input type="number" id="edit-ag-balance" class="form-input" step="0.01"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="edit-ag-notes" class="form-input" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-agent')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveEditAgent()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-new-carrier" class="modal-overlay">
+  <div class="modal">
+    <h3>Новый перевозчик</h3>
+    <div class="form-group"><label>Имя</label><input type="text" id="car-name" class="form-input"></div>
+    <div class="form-group"><label>WeChat ID</label><input type="text" id="car-wechat" class="form-input"></div>
+    <div class="form-group"><label>WeChat группа</label><input type="text" id="car-wechat-group" class="form-input" placeholder="Название группы в WeChat"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="car-notes" class="form-input" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-new-carrier')">Отмена</button>
+      <button class="btn btn-primary" onclick="createCarrier()">Добавить</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-edit-carrier" class="modal-overlay">
+  <div class="modal">
+    <h3>Редактировать перевозчика</h3>
+    <input type="hidden" id="edit-car-id">
+    <div class="form-group"><label>Имя</label><input type="text" id="edit-car-name" class="form-input"></div>
+    <div class="form-group"><label>WeChat ID</label><input type="text" id="edit-car-wechat" class="form-input"></div>
+    <div class="form-group"><label>WeChat группа</label><input type="text" id="edit-car-wechat-group" class="form-input" placeholder="Название группы в WeChat"></div>
+    <div class="form-group"><label>Заметки</label><textarea id="edit-car-notes" class="form-input" rows="2"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-edit-carrier')">Отмена</button>
+      <button class="btn btn-primary" onclick="saveEditCarrier()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+
+
+
+
+<script>
+// 🔧 FIX: Make functions globally available
+console.log('🔧 China Tracker loading...');
+
+// Ensure functions are available in window scope
+window._chinaTrackerLoaded = false;
+
+// Function to explicitly add functions to window
+function makeFunctionsGlobal() {
+  console.log('🔧 Making functions globally available...');
+  
+  // List of functions that should be globally available
+  const functionNames = [
+    'showPage',
+    'loadDashboard',
+    'loadOrders',
+    'loadUzhou',
+    'loadSuppliers',
+    'loadCarrierStats',
+    'loadAnalytics',
+    'api',
+    'statusBadge',
+    'fmt',
+    'fmtDate',
+    'closeModal',
+    'openModal',
+    'openEditSupplier',
+    'saveEditSupplier',
+    'deleteSupplier',
+    'createSupplier',
+    'loadCarriers',
+    'createCarrier',
+    'openEditCarrier',
+    'saveEditCarrier',
+    'deleteCarrier'
+  ];
+  
+  let added = 0;
+  functionNames.forEach(name => {
+    try {
+      // Get function from current scope
+      const func = eval(name);
+      if (typeof func === 'function') {
+        window[name] = func;
+        console.log(`✅ Added ${name}() to window`);
+        added++;
+      }
+    } catch (e) {
+      // Function not defined yet, will be added later
+      console.log(`⏳ ${name}() not defined yet`);
+    }
+  });
+  
+  console.log(`🔧 Added ${added}/${functionNames.length} functions to window`);
+  window._chinaTrackerLoaded = true;
+}
+
+// Run after a short delay to ensure functions are defined
+setTimeout(makeFunctionsGlobal, 100);
+
+const STATUS_LABELS = {
+  created: ['Создан', 'badge-gray'],
+  awaiting_deposit: ['Ожидает депозит', 'badge-gray'],
+  deposit_paid: ['Депозит оплачен', 'badge-blue'],
+  in_production: ['В производстве', 'badge-yellow'],
+  balance_paid: ['Остаток оплачен', 'badge-blue'],
+  ready: ['Готов к отправке', 'badge-green'],
+  shipped: ['В пути из Китая', 'badge-blue'],
+  in_transit: ['В пути', 'badge-blue'],
+  in_moscow: ['В Москве', 'badge-yellow'],
+  arrived: ['Прибыл', 'badge-yellow'],
+  received: ['Получен', 'badge-green'],
+  in_1c: ['В 1С', 'badge-green']
+};
+
+function statusBadge(s) {
+  const info = STATUS_LABELS[s] || [s, 'badge-gray'];
+  return '<span class="badge ' + info[1] + '">' + info[0] + '</span>';
+}
+
+function fmtDate(iso) {
+  if (!iso) return '—';
+  return new Date(iso).toLocaleDateString('ru-RU');
+}
+
+function fmt(n) {
+  if (n == null) return '—';
+  return Number(n).toLocaleString('ru');
+}
+
+async function api(path, opts) {
+  opts = opts || {};
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch('/api' + path, Object.assign({ headers: { 'Content-Type': 'application/json' }, signal: controller.signal }, opts));
+    clearTimeout(timer);
+    if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + path);
+    return res.json();
+  } catch(e) {
+    clearTimeout(timer);
+    throw e;
+  }
+}
+
+let allOrders = [];
+let currentStatusFilter = '';
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(n) { n.classList.remove('active'); });
+  var page = document.getElementById('page-' + name);
+  if (page) page.classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+  if (name === 'orders') loadOrders();
+  if (name === 'uzhou') loadUzhou();
+  if (name === 'suppliers') loadSuppliers();
+  if (name === 'agents') loadAgents();
+  if (name === 'analytics') loadAnalytics();
+  if (name === 'delivery') { loadCarrierStats(); loadCarriers(); }
+}
+
+async function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-new-order') loadSuppliersIntoSelect();
+  if (id === 'modal-cost-settings') {
+    try {
+      const settings = await loadCostSettings();
+      document.getElementById('cost-usd-rate').value = settings.usd_rate;
+      document.getElementById('cost-overhead-pct').value = settings.overhead_pct;
+      document.getElementById('cost-profit-pct').value = settings.profit_pct;
+      document.getElementById('cost-extra-fixed').value = settings.extra_fixed;
+    } catch (e) {
+      console.error('Ошибка загрузки настроек:', e);
+    }
+  }
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.addEventListener('click', function(e) {
+  if (e.target.classList.contains('modal-overlay')) {
+    e.target.classList.remove('open');
+  }
+});
+
+async function loadDashboard() {
+  try {
+    var data = await api('/dashboard');
+    // Финансовая статистика
+    document.getElementById('stat-balance').textContent = fmt(data.balance_cny) + ' ¥';
+    document.getElementById('stat-total-sum').textContent = fmt(data.total_sum_cny) + ' ¥';
+    document.getElementById('stat-total-paid').textContent = fmt(data.total_paid_cny) + ' ¥';
+    document.getElementById('stat-remaining').textContent = fmt(data.remaining_cny) + ' ¥';
+    // Статусы заказов
+    document.getElementById('stat-total-orders').textContent = data.total_orders || 0;
+    document.getElementById('stat-deposit-only').textContent = data.deposit_only_count || 0;
+    document.getElementById('stat-transit').textContent = data.fully_paid_transit_count || 0;
+    document.getElementById('stat-received').textContent = data.received_count || 0;
+    document.getElementById('stat-received-sum').textContent = fmt(data.received_sum_cny) + ' ¥';
+    document.getElementById('stat-suppliers').textContent = data.suppliers_count || 0;
+    // Таблица заказов
+    var orders = data.active_orders || [];
+    var tbody = document.getElementById('dashboard-orders-tbody');
+    if (!orders.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:30px">Заказов нет</td></tr>';
+      return;
+    }
+    tbody.innerHTML = orders.slice(0, 10).map(function(o) {
+      return '<tr><td>#' + o.id + '</td><td>' + (o.supplier_name || '—') + '</td><td>' + (o.total_cny ? fmt(o.total_cny) + ' ¥' : '—') + '</td><td>' + statusBadge(o.status) + '</td><td>' + fmtDate(o.order_date || o.created_at) + '</td><td><button class="btn btn-secondary btn-sm" onclick="viewOrder(' + o.id + ')">Открыть</button></td></tr>';
+    }).join('');
+  } catch(e) { console.error('Dashboard error:', e); }
+}
+
+async function loadOrders() {
+  try {
+    allOrders = await api('/orders?limit=200');
+    await renderOrders();
+  } catch(e) { console.error('Orders error:', e); }
+}
+
+async function setStatusFilter(btn, status) {
+  currentStatusFilter = status;
+  document.querySelectorAll('.status-filter-btn').forEach(function(b) { b.classList.remove('active'); });
+  btn.classList.add('active');
+  await renderOrders();
+}
+
+// Инициализация подсказок при загрузке страницы
+function initTooltips() {
+  // Добавляем обработчики для полей с подсказками
+  document.querySelectorAll('.cost-highlight').forEach(function(input) {
+    input.addEventListener('mouseenter', function() {
+      this.style.boxShadow = '0 0 0 2px rgba(245, 158, 11, 0.3)';
+    });
+    input.addEventListener('mouseleave', function() {
+      this.style.boxShadow = 'none';
+    });
+  });
+}
+
+// Функция для расчёта себестоимости заказа
+async function calculateOrderCost(order) {
+  try {
+    const settings = await loadCostSettings();
+    
+    // Если у заказа нет необходимых данных, возвращаем "—"
+    if (!order.total_cny || !order.yuan_rate) {
+      return { cost: null, text: '—', tooltip: 'Нет данных для расчёта' };
+    }
+    
+    // Базовая стоимость товара в рублях (с комиссией агента)
+    const commission_pct = order.agent_commission || 3.0;
+    const price_with_comm = order.total_cny * (1 + commission_pct / 100);
+    const price_rub_no_delivery = price_with_comm * order.yuan_rate;
+    
+    // Добавляем процент доставки, если есть
+    let cost_price = price_rub_no_delivery;
+    if (order.delivery_pct) {
+      cost_price = price_rub_no_delivery * (1 + order.delivery_pct / 100);
+    }
+    
+    // Добавляем накладные расходы (%)
+    cost_price = cost_price * (1 + settings.overhead_pct / 100);
+    
+    // Добавляем фиксированные расходы (распределяем на заказ)
+    cost_price += settings.extra_fixed;
+    
+    return {
+      cost: Math.round(cost_price),
+      text: fmt(Math.round(cost_price)) + ' ₽',
+      tooltip: `Расчёт: ${order.total_cny} ¥ × ${order.yuan_rate} ₽/¥ × (1 + ${commission_pct}% комиссия) × (1 + ${order.delivery_pct || 0}% доставка) × (1 + ${settings.overhead_pct}% накладные) + ${settings.extra_fixed} ₽ фикс.`
+    };
+  } catch (e) {
+    console.error('Ошибка расчёта себестоимости:', e);
+    return { cost: null, text: '—', tooltip: 'Ошибка расчёта' };
+  }
+}
+
+async function renderOrders() {
+  var q = (document.getElementById('orders-search') ? document.getElementById('orders-search').value : '').toLowerCase();
+  var filtered = allOrders.filter(function(o) {
+    var matchStatus = !currentStatusFilter || o.status === currentStatusFilter;
+    var matchSearch = !q || (o.supplier_name || '').toLowerCase().indexOf(q) >= 0 || String(o.id).indexOf(q) >= 0;
+    return matchStatus && matchSearch;
+  });
+  var tbody = document.getElementById('orders-tbody');
+  if (!filtered.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:30px">Нет заказов</td></tr>';
+    return;
+  }
+  
+  // Создаём массив промисов для расчёта себестоимости каждого заказа
+  const costPromises = filtered.map(o => calculateOrderCost(o));
+  
+  try {
+    const costInfos = await Promise.all(costPromises);
+    
+    tbody.innerHTML = filtered.map(function(o, index) {
+      const costInfo = costInfos[index];
+      return '<tr><td>#' + o.id + '</td><td>' + (o.supplier_name || '—') + '</td><td>' + (o.items_count || 0) + '</td><td>' + (o.total_cny ? fmt(o.total_cny) + ' ¥' : '—') + '</td><td title="' + (costInfo.tooltip || '') + '">' + costInfo.text + '</td><td>' + statusBadge(o.status) + '</td><td>' + fmtDate(o.order_date || o.created_at) + '</td><td><button class="btn btn-secondary btn-sm" onclick="viewOrder(' + o.id + ')">Открыть</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteOrder(' + o.id + ')">🗑</button></td></tr>';
+    }).join('');
+  } catch (e) {
+    console.error('Ошибка рендеринга заказов:', e);
+    tbody.innerHTML = filtered.map(function(o) {
+      return '<tr><td>#' + o.id + '</td><td>' + (o.supplier_name || '—') + '</td><td>' + (o.items_count || 0) + '</td><td>' + (o.total_cny ? fmt(o.total_cny) + ' ¥' : '—') + '</td><td>—</td><td>' + statusBadge(o.status) + '</td><td>' + fmtDate(o.order_date || o.created_at) + '</td><td><button class="btn btn-secondary btn-sm" onclick="viewOrder(' + o.id + ')">Открыть</button></td><td><button class="btn btn-danger btn-sm" onclick="deleteOrder(' + o.id + ')">🗑</button></td></tr>';
+    }).join('');
+  }
+}
+
+function viewOrder(id) { location.href = '/order.html?id=' + id; }
+
+async function loadSuppliersIntoSelect() {
+  var sel = document.getElementById('order-supplier-id');
+  sel.innerHTML = '<option>Загрузка...</option>';
+  for (var attempt = 1; attempt <= 3; attempt++) {
+    try {
+      var suppliers = await api('/suppliers');
+      sel.innerHTML = suppliers.map(function(s) { return '<option value="' + s.id + '">' + s.name + '</option>'; }).join('');
+      return;
+    } catch(e) {
+      if (attempt < 3) {
+        await new Promise(function(r){ setTimeout(r, 1000 * attempt); });
+      } else {
+        sel.innerHTML = '<option>Ошибка — закройте и откройте заново</option>';
+      }
+    }
+  }
+}
+
+async function createOrder() {
+  var supplierId = document.getElementById('order-supplier-id').value;
+  if (!supplierId) { alert('Выберите поставщика'); return; }
+  try {
+    const orderDateVal = document.getElementById('order-date').value;
+    await api('/orders', {
+      method: 'POST',
+      body: JSON.stringify({
+        supplier_id: parseInt(supplierId),
+        order_date: orderDateVal || null,
+        yuan_rate: parseFloat(document.getElementById('order-yuan-rate').value) || null,
+        boxes_count: parseInt(document.getElementById('order-boxes-count').value) || null,
+        cargo_places: parseInt(document.getElementById('order-cargo-places').value) || null,
+        notes: document.getElementById('order-notes').value || null
+      })
+    });
+    closeModal('modal-new-order');
+    loadOrders();
+    loadDashboard();
+    alert('Заказ создан!');
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function loadUzhou() {
+  try {
+    var bal = await api('/uzhou/balance');
+    document.getElementById('uzhou-balance').textContent = fmt(bal.balance_cny);
+    var hist = await api('/uzhou/history');
+    var tbody = document.getElementById('uzhou-tbody');
+    if (!hist.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px">Нет транзакций</td></tr>';
+      return;
+    }
+    tbody.innerHTML = hist.map(function(t) {
+      var badge = t.operation === 'deposit' ? '<span class="badge badge-green">Пополнение</span>' : '<span class="badge badge-red">Оплата</span>';
+      return '<tr><td>' + fmtDate(t.created_at) + '</td><td>' + badge + '</td><td>' + fmt(t.amount_cny) + ' ¥</td><td><strong>' + fmt(t.balance_after) + ' ¥</strong></td><td>' + (t.description || '—') + '</td><td><button onclick="deleteUzhouPayment(' + t.id + ')" style="background:#ef4444;color:#fff;border:none;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:12px">🗑</button></td></tr>';
+    }).join('');
+  } catch(e) { console.error('Uzhou error:', e); }
+}
+
+async function deleteUzhouPayment(id) {
+  if (!confirm('Удалить эту операцию? Баланс будет пересчитан.')) return;
+  try {
+    await api('/uzhou/transactions/' + id, {method: 'DELETE'});
+    loadUzhouBalance();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function addDeposit() {
+  var amount = document.getElementById('dep-amount').value;
+  var rate = document.getElementById('dep-rate').value; if (rate) currentYuanRate = parseFloat(rate);
+  if (!amount) { alert('Введите сумму'); return; }
+  try {
+    var depDate = document.getElementById('dep-date').value || ''; var res = await api('/uzhou/deposit?amount_cny=' + amount + '&yuan_rate=' + (rate || 11.65) + '&notes=' + encodeURIComponent(document.getElementById('dep-notes').value || '') + '&date=' + depDate, { method: 'POST' });
+    closeModal('modal-uzhou-deposit');
+    loadUzhou();
+    loadDashboard();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function loadSuppliers() {
+  try {
+    var suppliers = await api('/suppliers');
+    var tbody = document.getElementById('suppliers-tbody');
+    if (!suppliers.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:30px">Нет поставщиков</td></tr>';
+      return;
+    }
+    tbody.innerHTML = suppliers.map(function(s) {
+      return '<tr><td>#' + s.id + '</td><td><strong>' + s.name + '</strong></td><td>' + (s.wechat_id || '—') + '</td><td>' + (s.wechat_group || '—') + '</td><td>' + (s.notes || '—') + '</td><td><button class="btn btn-secondary btn-sm" style="margin-right:4px" onclick="openEditSupplier(' + s.id + ', \'' + (s.name || '').replace(/'/g, "\\'") + '\', \'' + (s.wechat_id || '').replace(/'/g, "\\'") + '\', \'' + (s.wechat_group || '').replace(/'/g, "\\'") + '\', \'' + (s.notes || '').replace(/'/g, "\\'") + '\')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteSupplier(' + s.id + ', \'' + (s.name || '').replace(/'/g, "\\'") + '\')">🗑</button></td></tr>';
+    }).join('');
+  } catch(e) { console.error('Suppliers error:', e); }
+}
+
+async function createSupplier() {
+  var name = document.getElementById('sup-name').value;
+  if (!name) { alert('Введите название'); return; }
+  try {
+    await api('/suppliers', {
+      method: 'POST',
+      body: JSON.stringify({ name: name, wechat_id: document.getElementById('sup-wechat').value || null, wechat_group: document.getElementById('sup-wechat-group').value || null, notes: document.getElementById('sup-notes').value || null })
+    });
+    closeModal('modal-new-supplier');
+    loadSuppliers();
+    alert('Поставщик добавлен!');
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function loadCarrierStats() {
+  try {
+    var data = await api('/carriers/stats');
+    var l = data.lesha || {};
+    var z = data.zhenya || {};
+    document.getElementById('lesha-transit').textContent = l.in_transit || 0;
+    document.getElementById('lesha-done').textContent = l.completed || 0;
+    document.getElementById('zhenya-transit').textContent = z.in_transit || 0;
+    document.getElementById('zhenya-done').textContent = z.completed || 0;
+  } catch(e) { console.error('Carriers error:', e); }
+}
+
+function calcDelivery() {
+  var w = parseFloat(document.getElementById('d-weight').value) || 0;
+  var usdKg = parseFloat(document.getElementById('d-usd-kg').value) || 0;
+  var usdRate = parseFloat(document.getElementById('d-usd-rate').value) || 0;
+  var loading = parseFloat(document.getElementById('d-loading').value) || 0;
+  var tc = parseFloat(document.getElementById('d-tc').value) || 0;
+  var extra = parseFloat(document.getElementById('d-extra').value) || 0;
+  var insurance = parseFloat(document.getElementById('d-insurance').value) || 0;
+  var freightUsd = w * usdKg;
+  var freightRub = freightUsd * usdRate;
+  var total = freightRub + loading + tc + extra + insurance;
+  var el = document.getElementById('delivery-result');
+  var insLine = insurance > 0 ? '<div>Страховка: <strong>' + fmt(insurance) + ' ₽</strong></div>' : '';
+  el.innerHTML = '<div>' + w + ' кг x ' + usdKg + '$ = <strong>' + freightUsd.toFixed(2) + '$</strong></div><div>' + freightUsd.toFixed(2) + '$ x ' + usdRate + '₽ = <strong>' + fmt(Math.round(freightRub)) + ' ₽</strong></div><div>Погрузка: <strong>' + fmt(loading) + ' ₽</strong></div><div>ТК: <strong>' + fmt(tc) + ' ₽</strong></div><div>Доп расходы: <strong>' + fmt(extra) + ' ₽</strong></div>' + insLine + '<hr style="border-color:var(--border);margin:10px 0"><div style="font-size:18px;font-weight:700;color:var(--green)">Итого: ' + fmt(Math.round(total)) + ' ₽</div>';
+  el.style.display = 'block';
+}
+
+async function loadCarriers() {
+  try {
+    var carriers = await api('/carriers');
+    var tbody = document.getElementById('carriers-tbody');
+    if (!carriers || !carriers.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px">Нет перевозчиков</td></tr>';
+      return;
+    }
+    tbody.innerHTML = carriers.map(function(c) {
+      var safeName = (c.name || '').replace(/'/g, "\\'");
+      var safeWechat = (c.wechat_id || '').replace(/'/g, "\\'");
+      var safeGroup = (c.wechat_group || '').replace(/'/g, "\\'");
+      var safeNotes = (c.notes || '').replace(/'/g, "\\'");
+      return '<tr><td><strong>' + c.name + '</strong></td><td>' + (c.wechat_id || '—') + '</td><td>' + (c.wechat_group || '—') + '</td><td>' + (c.notes || '—') + '</td><td><button class="btn btn-secondary btn-sm" style="margin-right:4px" onclick="openEditCarrier(' + c.id + ', \'' + safeName + '\', \'' + safeWechat + '\', \'' + safeGroup + '\', \'' + safeNotes + '\')">✏️</button><button class="btn btn-danger btn-sm" onclick="deleteCarrier(' + c.id + ', \'' + safeName + '\')">🗑</button></td></tr>';
+    }).join('');
+  } catch(e) { console.error('Carriers load error:', e); }
+}
+
+async function createCarrier() {
+  var name = document.getElementById('car-name').value;
+  if (!name) { alert('Введите имя'); return; }
+  try {
+    await api('/carriers', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: name,
+        wechat_id: document.getElementById('car-wechat').value || null,
+        wechat_group: document.getElementById('car-wechat-group').value || null,
+        notes: document.getElementById('car-notes').value || null
+      })
+    });
+    closeModal('modal-new-carrier');
+    document.getElementById('car-name').value = '';
+    document.getElementById('car-wechat').value = '';
+    document.getElementById('car-wechat-group').value = '';
+    document.getElementById('car-notes').value = '';
+    loadCarriers();
+    alert('Перевозчик добавлен!');
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+function openEditCarrier(id, name, wechat, wechat_group, notes) {
+  document.getElementById('edit-car-id').value = id;
+  document.getElementById('edit-car-name').value = name || '';
+  document.getElementById('edit-car-wechat').value = wechat || '';
+  document.getElementById('edit-car-wechat-group').value = wechat_group || '';
+  document.getElementById('edit-car-notes').value = notes || '';
+  openModal('modal-edit-carrier');
+}
+
+async function saveEditCarrier() {
+  var id = document.getElementById('edit-car-id').value;
+  var name = document.getElementById('edit-car-name').value;
+  if (!name) { alert('Введите имя'); return; }
+  try {
+    await api('/carriers/' + id, {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: name,
+        wechat_id: document.getElementById('edit-car-wechat').value || null,
+        wechat_group: document.getElementById('edit-car-wechat-group').value || null,
+        notes: document.getElementById('edit-car-notes').value || null
+      })
+    });
+    closeModal('modal-edit-carrier');
+    loadCarriers();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function deleteCarrier(id, name) {
+  if (!confirm('Удалить перевозчика ' + name + '?')) return;
+  try {
+    await fetch('/api/carriers/' + id, { method: 'DELETE' });
+    loadCarriers();
+  } catch(e) { alert('Ошибка удаления: ' + e.message); }
+}
+
+async function loadAnalytics() {
+  try {
+    var summary = await api('/analytics/summary');
+    document.getElementById('an-total-cny').textContent = fmt(summary.total_ordered_cny) + ' ¥';
+    document.getElementById('an-total-rub').textContent = fmt(summary.total_delivery_rub) + ' ₽';
+    document.getElementById('an-avg-pct').textContent = (summary.avg_delivery_pct || 0) + '%';
+    document.getElementById('an-suppliers').textContent = summary.supplier_count || 0;
+  } catch(e) { console.error('Analytics summary error:', e); }
+  try {
+    var bySupplier = await api('/analytics/by-supplier');
+    var tbody = document.getElementById('an-suppliers-tbody');
+    if (!bySupplier.length) {
+      tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;color:var(--muted);padding:20px">Нет данных</td></tr>';
+    } else {
+      tbody.innerHTML = bySupplier.map(function(s, i) {
+        var medal = i === 0 ? '🥇 ' : i === 1 ? '🥈 ' : i === 2 ? '🥉 ' : '';
+        return '<tr><td>' + medal + s.supplier + '</td><td>' + s.orders_count + '</td><td>' + fmt(s.total_cny) + ' ¥</td></tr>';
+      }).join('');
+    }
+  } catch(e) { console.error('Analytics by-supplier error:', e); }
+}
+
+
+async function deleteOrder(id) {
+  if (!confirm('Удалить заказ #' + id + '?')) return;
+  try {
+    await fetch('/api/orders/' + id, { method: 'DELETE' });
+    await loadOrders();
+    await loadDashboard();
+  } catch(e) { alert('Ошибка удаления: ' + e.message); }
+}
+
+async function deleteSupplier(id, name) {
+  if (!confirm('Удалить поставщика ' + name + '?')) return;
+  try {
+    await fetch('/api/suppliers/' + id, { method: 'DELETE' });
+    await loadSuppliers();
+    await loadDashboard();
+  } catch(e) { alert('Ошибка удаления: ' + e.message); }
+}
+
+function openEditSupplier(id, name, wechat, wechat_group, notes) {
+  document.getElementById('edit-sup-id').value = id;
+  document.getElementById('edit-sup-name').value = name || '';
+  document.getElementById('edit-sup-wechat').value = wechat || '';
+  document.getElementById('edit-sup-wechat-group').value = wechat_group || '';
+  document.getElementById('edit-sup-notes').value = notes || '';
+  openModal('modal-edit-supplier');
+}
+
+async function saveEditSupplier() {
+  var id = document.getElementById('edit-sup-id').value;
+  var name = document.getElementById('edit-sup-name').value;
+  if (!name) { alert('Введите название'); return; }
+  try {
+    await api('/suppliers/' + id, {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: name,
+        wechat_id: document.getElementById('edit-sup-wechat').value || null,
+        wechat_group: document.getElementById('edit-sup-wechat-group').value || null,
+        notes: document.getElementById('edit-sup-notes').value || null
+      })
+    });
+    closeModal('modal-edit-supplier');
+    loadSuppliers();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+
+// === АГЕНТЫ ===
+
+async function loadAgents() {
+  try {
+    var agents = await api('/agents');
+    var tbody = document.getElementById('agents-tbody');
+    if (!agents.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:30px">Нет агентов</td></tr>';
+      return;
+    }
+    tbody.innerHTML = agents.map(function(a) {
+      var esc = function(v) { return (v || '').toString().replace(/'/g, "\\'"); };
+      return '<tr>' +
+        '<td>#' + a.id + '</td>' +
+        '<td><strong>' + (a.name || '') + '</strong></td>' +
+        '<td>' + (a.wechat_id || '—') + '</td>' +
+        '<td>' + (a.wechat_group || '—') + '</td>' +
+        '<td>' + (a.commission_pct != null ? a.commission_pct + '%' : '—') + '</td>' +
+        '<td>' + (a.balance_cny != null ? '¥' + Number(a.balance_cny).toLocaleString() : '—') + '</td>' +
+        '<td>' + (a.notes || '—') + '</td>' +
+        '<td>' +
+          '<button class="btn btn-secondary btn-sm" style="margin-right:4px" onclick="openEditAgent(' + a.id + ',\'' + esc(a.name) + '\',\'' + esc(a.wechat_id) + '\',\'' + esc(a.wechat_group) + '\',' + (a.commission_pct||3) + ',' + (a.balance_cny||0) + ',\'' + esc(a.notes) + '\')">✏️</button>' +
+          '<button class="btn btn-danger btn-sm" onclick="deleteAgent(' + a.id + ',\'' + esc(a.name) + '\')">🗑</button>' +
+        '</td>' +
+        '</tr>';
+    }).join('');
+  } catch(e) { console.error('Agents error:', e); }
+}
+
+async function createAgent() {
+  var name = document.getElementById('ag-name').value.trim();
+  if (!name) { alert('Введите имя агента'); return; }
+  try {
+    await api('/agents', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: name,
+        wechat_id: document.getElementById('ag-wechat').value || null,
+        wechat_group: document.getElementById('ag-wechat-group').value || null,
+        commission_pct: parseFloat(document.getElementById('ag-commission').value) || 3.0,
+        balance_cny: parseFloat(document.getElementById('ag-balance').value) || 0,
+        notes: document.getElementById('ag-notes').value || null
+      })
+    });
+    closeModal('modal-new-agent');
+    document.getElementById('ag-name').value = '';
+    document.getElementById('ag-wechat').value = '';
+    document.getElementById('ag-wechat-group').value = '';
+    document.getElementById('ag-commission').value = '3';
+    document.getElementById('ag-balance').value = '0';
+    document.getElementById('ag-notes').value = '';
+    loadAgents();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+function openEditAgent(id, name, wechat_id, wechat_group, commission_pct, balance_cny, notes) {
+  document.getElementById('edit-ag-id').value = id;
+  document.getElementById('edit-ag-name').value = name || '';
+  document.getElementById('edit-ag-wechat').value = wechat_id || '';
+  document.getElementById('edit-ag-wechat-group').value = wechat_group || '';
+  document.getElementById('edit-ag-commission').value = commission_pct || 3;
+  document.getElementById('edit-ag-balance').value = balance_cny || 0;
+  document.getElementById('edit-ag-notes').value = notes || '';
+  openModal('modal-edit-agent');
+}
+
+async function saveEditAgent() {
+  var id = document.getElementById('edit-ag-id').value;
+  var name = document.getElementById('edit-ag-name').value.trim();
+  if (!name) { alert('Введите имя агента'); return; }
+  try {
+    await api('/agents/' + id, {
+      method: 'PUT',
+      body: JSON.stringify({
+        name: name,
+        wechat_id: document.getElementById('edit-ag-wechat').value || null,
+        wechat_group: document.getElementById('edit-ag-wechat-group').value || null,
+        commission_pct: parseFloat(document.getElementById('edit-ag-commission').value) || 3.0,
+        balance_cny: parseFloat(document.getElementById('edit-ag-balance').value) || 0,
+        notes: document.getElementById('edit-ag-notes').value || null
+      })
+    });
+    closeModal('modal-edit-agent');
+    loadAgents();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function deleteAgent(id, name) {
+  if (!confirm('Удалить агента "' + name + '"?')) return;
+  try {
+    await fetch('/api/agents/' + id, { method: 'DELETE' });
+    loadAgents();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+// Загружаем дашборд при старте
+loadDashboard();
+initTooltips();
+
+// 🔧 FINAL FIX: Verify all functions are available
+setTimeout(function() {
+  console.log('🔧 Final verification of functions...');
+  
+  const essentialFunctions = [
+    'showPage',
+    'loadDashboard',
+    'loadOrders',
+    'loadUzhou',
+    'loadSuppliers',
+    'loadCarrierStats',
+    'loadAnalytics',
+    'api'
+  ];
+  
+  let available = 0;
+  essentialFunctions.forEach(func => {
+    if (typeof window[func] === 'function') {
+      console.log(`✅ ${func}() is available in window`);
+      available++;
+    } else {
+      console.log(`❌ ${func}() is NOT available in window`);
+      
+      // Try to find and add it
+      try {
+        const foundFunc = eval(func);
+        if (typeof foundFunc === 'function') {
+          window[func] = foundFunc;
+          console.log(`   ↪ Added ${func}() to window`);
+          available++;
+        }
+      } catch (e) {
+        console.log(`   ↪ Could not find ${func}()`);
+      }
+    }
+  });
+  
+  console.log(`🔧 Final result: ${available}/${essentialFunctions.length} functions available`);
+  
+  if (available === essentialFunctions.length) {
+    console.log('🎉 All functions are ready! Menu should work now.');
+  } else {
+    console.log('⚠️ Some functions missing. Menu may not work.');
+  }
+}, 500);
+
+// ESC закрывает модал товара
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var m = document.getElementById('modal-product-detail');
+    if (m && m.classList.contains('open')) {
+      m.classList.remove('open');
+    }
+  }
+});
+</script>
+
+
+<!-- MODAL: Товар -->
+<div id="modal-product-detail" class="modal-overlay" onclick="if(event.target===this)closeModal('modal-product-detail')">
+  <div class="modal" style="max-width:560px">
+    <h3>📦 <span id="modal-product-title"></span></h3>
+    <div id="modal-product-gallery" style="display:none;margin-bottom:16px">
+      <div id="modal-product-main-photo" style="text-align:center;margin-bottom:10px">
+        <img id="modal-product-main-img" src="" alt="" style="max-width:100%;max-height:300px;border-radius:8px;object-fit:contain;cursor:pointer" onclick="this.requestFullscreen&&this.requestFullscreen()">
+      </div>
+      <div id="modal-product-thumbs" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center"></div>
+    </div>
+    <div id="modal-product-body" style="margin-top:12px;line-height:1.8"></div>
+    <div style="text-align:right;margin-top:16px">
+      <button class="btn btn-secondary" onclick="closeModal('modal-product-detail')">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== ТОВАРЫ =====
+var _productsDebounce = null;
+var _catalogSections = null;
+var _currentSectionId = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+  var inp = document.getElementById('products-search');
+  if (inp) {
+    inp.addEventListener('input', function() {
+      clearTimeout(_productsDebounce);
+      var val = inp.value.trim();
+      if (val.length < 2) {
+        document.getElementById('products-tbody').innerHTML =
+          '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Введите минимум 2 символа или выберите раздел</td></tr>';
+        return;
+      }
+      _currentSectionId = null;
+      document.querySelectorAll('.catalog-section-item').forEach(function(el) {
+        el.style.background = '';
+        el.style.color = '';
+      });
+      _productsDebounce = setTimeout(function() { loadProducts(val, null); }, 300);
+    });
+  }
+});
+
+async function toggleCatalog() {
+  var tree = document.getElementById('catalog-tree');
+  var btn = document.getElementById('catalog-toggle-btn');
+  if (tree.style.display === 'none') {
+    tree.style.display = 'block';
+    btn.textContent = '📂 Каталог ▲';
+    if (!_catalogSections) {
+      await loadCatalogSections();
+    }
+  } else {
+    tree.style.display = 'none';
+    btn.textContent = '📂 Каталог ▼';
+  }
+}
+
+async function loadCatalogSections() {
+  var tree = document.getElementById('catalog-tree');
+  tree.innerHTML = '<span style="color:var(--muted)">Загрузка...</span>';
+  try {
+    var resp = await fetch('/api/catalog-sections');
+    _catalogSections = await resp.json();
+    renderCatalogTree();
+  } catch(e) {
+    tree.innerHTML = '<span style="color:red">Ошибка загрузки каталога</span>';
+  }
+}
+
+function renderCatalogTree() {
+  var tree = document.getElementById('catalog-tree');
+  if (!_catalogSections || !_catalogSections.length) {
+    tree.innerHTML = '<span style="color:var(--muted)">Разделы не найдены</span>';
+    return;
+  }
+  var byParent = {};
+  _catalogSections.forEach(function(s) {
+    var pid = s.parent_id == null ? 'root' : s.parent_id;
+    if (!byParent[pid]) byParent[pid] = [];
+    byParent[pid].push(s);
+  });
+
+  function renderLevel(parentKey, depth) {
+    var items = byParent[parentKey];
+    if (!items) return '';
+    var html = '';
+    items.forEach(function(s) {
+      var hasChildren = !!byParent[s.id];
+      var indent = depth * 16;
+      var icon = hasChildren ? '📁' : '📄';
+      var cleanName = s.name.replace(/^[─—–\-\s]+/, '').trim();
+      html += '<div class="catalog-section-item" data-id="' + s.id + '" ' +
+        'style="padding:5px 8px 5px ' + (8 + indent) + 'px;cursor:pointer;border-radius:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" ' +
+        'onclick="selectCatalogSection(' + s.id + ', this)" ' +
+        'title="' + cleanName + '">' +
+        icon + ' ' + cleanName + '</div>';
+      if (hasChildren) {
+        html += '<div>' + renderLevel(s.id, depth + 1) + '</div>';
+      }
+    });
+    return html;
+  }
+
+  tree.innerHTML = renderLevel('root', 0);
+}
+
+async function selectCatalogSection(sectionId, el) {
+  document.querySelectorAll('.catalog-section-item').forEach(function(item) {
+    item.style.background = '';
+    item.style.color = '';
+  });
+  el.style.background = 'var(--accent)';
+  el.style.color = '#fff';
+  _currentSectionId = sectionId;
+  document.getElementById('products-search').value = '';
+  await loadProducts(null, sectionId);
+}
+
+async function loadProducts(search, sectionId) {
+  var tbody = document.getElementById('products-tbody');
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Загрузка...</td></tr>';
+  try {
+    var url = '/api/products?limit=50';
+    if (search && search.length >= 2) {
+      url += '&search=' + encodeURIComponent(search);
+    } else if (sectionId != null) {
+      url += '&section_id=' + sectionId;
+    }
+    var resp = await fetch(url);
+    var data = await resp.json();
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">Ничего не найдено</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(function(p) {
+      var barcodesHtml = "—";
+      var allBarcodes = [];
+      if (p.barcodes && p.barcodes.length) { allBarcodes = p.barcodes; }
+      else if (p.barcode) { allBarcodes = [p.barcode]; }
+      if (allBarcodes.length) {
+        barcodesHtml = allBarcodes.map(function(b) {
+          return '<span style="white-space:nowrap">' + b +
+            ' <button class="btn" style="padding:2px 6px;font-size:11px" onclick="event.stopPropagation();copyProductText(this,\'' + b + '\')" title="Копировать">📋</button></span>';
+        }).join('<br>');
+      }
+      var rowData = encodeURIComponent(JSON.stringify(p));
+      return '<tr style="cursor:pointer" onclick="showProductModal(decodeURIComponent(\'' + rowData + '\'))">' +
+        '<td>' + (p.article||'—') + '</td>' +
+        '<td>' + (p.name||'—') + '</td>' +
+        '<td>' + (p.price!=null?p.price:'—') + '</td>' +
+        '<td>' + (p.unit||'—') + '</td>' +
+        '<td>' + barcodesHtml + '</td>' +
+        '</tr>';
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:red">Ошибка: ' + e + '</td></tr>';
+  }
+}
+
+function showProductModal(jsonStr) {
+  var p;
+  try { p = JSON.parse(jsonStr); } catch(e2) { p = {}; }
+  document.getElementById('modal-product-title').textContent = p.article || 'Товар';
+  var allBarcodes = [];
+  if (p.barcodes && p.barcodes.length) { allBarcodes = p.barcodes; }
+  else if (p.barcode) { allBarcodes = [p.barcode]; }
+  var barcodesList = '—';
+  if (allBarcodes.length) {
+    barcodesList = allBarcodes.map(function(b) {
+      return b + ' <button class="btn" style="padding:2px 8px;font-size:12px" onclick="copyProductText(this,\'' + b + '\')">📋</button>';
+    }).join('<br>');
+  }
+  document.getElementById('modal-product-body').innerHTML =
+    '<b>Артикул:</b> ' + (p.article||'—') + '<br>' +
+    '<b>Название:</b> ' + (p.name||'—') + '<br>' +
+    '<b>Цена:</b> ' + (p.price!=null?p.price+' ₽':'—') + '<br>' +
+    '<b>Единица:</b> ' + (p.unit||'—') + '<br>' +
+    '<b>Штрихкоды:</b><br>' + barcodesList;
+
+  // Скрываем галерею пока грузим
+  var gallery = document.getElementById('modal-product-gallery');
+  if (gallery) gallery.style.display = 'none';
+  document.getElementById('modal-product-detail').classList.add('open');
+
+  // Загружаем фото
+  if (p.article) {
+    fetch('/api/products/' + encodeURIComponent(p.article) + '/photos')
+      .then(function(r){ return r.json(); })
+      .then(function(photos) {
+        if (!photos || !photos.length) return;
+        var gallery = document.getElementById('modal-product-gallery');
+        var mainImg = document.getElementById('modal-product-main-img');
+        var thumbsDiv = document.getElementById('modal-product-thumbs');
+        if (!gallery || !mainImg || !thumbsDiv) return;
+        // Показываем первое фото крупно
+        mainImg.src = photos[0].url;
+        mainImg.alt = p.article;
+        // Строим превью
+        thumbsDiv.innerHTML = '';
+        photos.forEach(function(ph, idx) {
+          var img = document.createElement('img');
+          img.src = ph.url;
+          img.alt = p.article + ' ' + (idx+1);
+          img.style.cssText = 'width:60px;height:60px;object-fit:cover;border-radius:6px;cursor:pointer;border:2px solid ' + (idx===0?'var(--primary)':'var(--border)') + ';transition:border-color .2s';
+          img.onclick = (function(url, el) {
+            return function() {
+              mainImg.src = url;
+              thumbsDiv.querySelectorAll('img').forEach(function(t){ t.style.borderColor='var(--border)'; });
+              el.style.borderColor = 'var(--primary)';
+            };
+          })(ph.url, img);
+          thumbsDiv.appendChild(img);
+        });
+        gallery.style.display = 'block';
+      })
+      .catch(function(){});
+  }
+}
+
+function copyProductText(btn, text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function() {
+      var orig = btn.textContent;
+      btn.textContent = '✅';
+      setTimeout(function(){ btn.textContent = orig; }, 800);
+    }).catch(function(){});
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+}
+
+// ESC закрывает модал товара
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var m = document.getElementById('modal-product-detail');
+    if (m && m.classList.contains('open')) {
+      m.classList.remove('open');
+    }
+  }
+});
+</script>
+
+</body>
+</html>
